@@ -3,6 +3,7 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import ChooseRole from "./pages/ChooseRole";
 import Rides from "./pages/Rides";
+import About from "./pages/About";
 import "./App.css";
 
 function App() {
@@ -37,15 +38,7 @@ function App() {
 
         <Route path="/rides" element={<Rides />} />
 
-        <Route
-          path="/about"
-          element={
-            <div className="temporary-page">
-              <h1>About Khedni</h1>
-              <p>Connecting people along the same route.</p>
-            </div>
-          }
-        />
+        <Route path="/about" element={<About />} />
 
         <Route
           path="/contact"
