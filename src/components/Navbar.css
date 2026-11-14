@@ -13,8 +13,9 @@
     justify-content: space-between;
     gap: 20px;
     background: #0D1728;
-    position: relative;
-    z-index: 50;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
     box-sizing: border-box;
 }
 
