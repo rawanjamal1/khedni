@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import ChooseRole from "./pages/ChooseRole";
+import Rides from "./pages/Rides";
 import "./App.css";
 
 function App() {
@@ -34,15 +35,7 @@ function App() {
           }
         />
 
-        <Route
-          path="/rides"
-          element={
-            <div className="temporary-page">
-              <h1>Available Rides</h1>
-              <p>Coming soon...</p>
-            </div>
-          }
-        />
+        <Route path="/rides" element={<Rides />} />
 
         <Route
           path="/about"

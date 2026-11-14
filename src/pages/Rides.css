@@ -1,0 +1,340 @@
+.rides-page {
+    min-height: calc(100vh - 90px);
+    position: relative;
+    overflow: hidden;
+    background: #0d1728;
+    color: white;
+    padding: 65px 6% 90px;
+}
+
+.rides-background-glow {
+    position: absolute;
+    width: 650px;
+    height: 650px;
+    top: -350px;
+    right: -150px;
+    background: radial-gradient(circle,
+            rgba(57, 245, 197, 0.15),
+            transparent 70%);
+    pointer-events: none;
+}
+
+.rides-container {
+    max-width: 1250px;
+    margin: auto;
+    position: relative;
+    z-index: 1;
+}
+
+.rides-header {
+    max-width: 760px;
+    animation: ridesFadeUp 0.8s ease both;
+}
+
+.rides-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--accent-color, #39f5c5);
+}
+
+.rides-header h1 {
+    font-size: clamp(36px, 5vw, 64px);
+    letter-spacing: -2px;
+    margin: 16px 0;
+    line-height: 1.12;
+}
+
+.rides-header h1 span {
+    color: var(--accent-color, #39f5c5);
+}
+
+.rides-header p {
+    color: #aebdc9;
+    line-height: 1.8;
+    max-width: 570px;
+}
+
+.rides-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 45px 0 25px;
+    gap: 15px;
+}
+
+.rides-live {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.rides-live-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent-color, #39f5c5);
+    box-shadow: 0 0 14px var(--accent-color, #39f5c5);
+    animation: ridesPulse 1.8s infinite;
+}
+
+.rides-demo {
+    font-size: 12px;
+    color: #8296a9;
+}
+
+.rides-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.rides-card {
+    background: linear-gradient(150deg, #1b2b40, #111d2e);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 22px;
+    padding: 25px;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: ridesFadeUp 0.65s ease forwards;
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.rides-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg,
+            transparent 30%,
+            rgba(57, 245, 197, 0.04),
+            transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+    pointer-events: none;
+}
+
+.rides-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent-color, #39f5c5);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+}
+
+.rides-card:hover::before {
+    transform: translateX(100%);
+}
+
+.rides-card-top,
+.rides-driver,
+.rides-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.rides-driver {
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.rides-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    background: rgba(57, 245, 197, 0.12);
+    color: var(--accent-color, #39f5c5);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.rides-driver strong,
+.rides-driver small {
+    display: block;
+}
+
+.rides-driver small {
+    color: #8fa4b7;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.rides-seat-badge {
+    font-size: 11px;
+    padding: 7px 10px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #d2e1e9;
+    white-space: nowrap;
+}
+
+.rides-journey {
+    margin: 32px 0;
+    padding-left: 9px;
+}
+
+.rides-stop {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.rides-stop small,
+.rides-stop strong {
+    display: block;
+}
+
+.rides-stop small {
+    color: #8196a9;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.rides-stop strong {
+    font-size: 18px;
+    margin-top: 4px;
+}
+
+.rides-stop-dot {
+    width: 12px;
+    height: 12px;
+    border: 3px solid var(--accent-color, #39f5c5);
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.rides-stop-dot.destination {
+    background: var(--accent-color, #39f5c5);
+}
+
+.rides-journey-line {
+    height: 43px;
+    border-left: 2px dashed rgba(57, 245, 197, 0.35);
+    margin: 5px 0 5px 5px;
+    position: relative;
+}
+
+.rides-moving-dot {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    left: -4px;
+    border-radius: 50%;
+    background: var(--accent-color, #39f5c5);
+    box-shadow: 0 0 12px var(--accent-color, #39f5c5);
+    animation: ridesTravel 2.5s linear infinite;
+}
+
+.rides-card-info {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    color: #a8bac8;
+    font-size: 12px;
+    padding-bottom: 22px;
+}
+
+.rides-card-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    padding-top: 20px;
+}
+
+.rides-price strong {
+    font-size: 27px;
+}
+
+.rides-price small {
+    color: #91a5b7;
+    margin-left: 5px;
+}
+
+.rides-book {
+    background: var(--accent-color, #39f5c5);
+    color: #0d1728;
+    padding: 11px 15px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.rides-book:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 22px rgba(57, 245, 197, 0.3);
+}
+
+.rides-book span {
+    margin-left: 8px;
+}
+
+@keyframes ridesFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes ridesPulse {
+    50% {
+        opacity: 0.45;
+        transform: scale(1.5);
+    }
+}
+
+@keyframes ridesTravel {
+    from {
+        top: 0;
+    }
+
+    to {
+        top: 100%;
+    }
+}
+
+@media (max-width: 1050px) {
+    .rides-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .rides-page {
+        padding: 40px 5% 70px;
+    }
+
+    .rides-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rides-topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .rides-card {
+        padding: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .rides-card,
+    .rides-header,
+    .rides-live-dot,
+    .rides-moving-dot {
+        animation: none;
+        opacity: 1;
+    }
+}
