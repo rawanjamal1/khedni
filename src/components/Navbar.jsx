@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import ThemePicker from "./ThemePicker";
 import "./Navbar.css";
 
@@ -9,83 +9,30 @@ const navItems = [
   { name: "Contact", path: "/contact", icon: "contact" },
 ];
 
-function NavIcon({ icon }) {
-  if (icon === "home") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none">
-        <path
-          d="M3 10L12 3L21 10V20H15V14H9V20H3V10Z"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  if (icon === "car") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none">
-        <path
-          d="M4 11L6 6H18L20 11V19H4V11Z"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M4 12H20M7 16H8M16 16H17"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-        <path
-          d="M6 19V21M18 19V21"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  if (icon === "about") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-        <path
-          d="M12 11V17M12 7H12.01"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 24 24" fill="none">
-      <rect
-        x="3"
-        y="5"
-        width="18"
-        height="14"
-        rx="2"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <path
-        d="M4 7L12 13L20 7"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function Navbar() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  function handleRoadClick(event) {
+    const road = event.currentTarget;
+    const rect = road.getBoundingClientRect();
+
+    const clickX = event.clientX - rect.left;
+    const sectionWidth = rect.width / navItems.length;
+
+    const clickedIndex = Math.min(
+      navItems.length - 1,
+      Math.max(0, Math.floor(clickX / sectionWidth)),
+    );
+
+    navigate(navItems[clickedIndex].path);
+  }
+
+  const activeIndex = navItems.findIndex(
+    (item) => item.path === location.pathname,
+  );
+
+  const carIndex = activeIndex === -1 ? 0 : activeIndex;
   return (
     <nav className="navbar">
       <Link to="/" className="brand">
@@ -94,22 +41,75 @@ function Navbar() {
       </Link>
 
       <div className="navbar-right">
-        <div className="nav-icon-menu">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.path}
-              end={item.path === "/"}
-              className={({ isActive }) =>
-                `nav-icon-item ${isActive ? "active" : ""}`
-              }
-              aria-label={item.name}
-            >
-              <NavIcon icon={item.icon} />
+        <div className="driving-navigation" dir="ltr">
+          <div className="driving-links">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.name}
+                to={item.path}
+                end={item.path === "/"}
+                className={({ isActive }) =>
+                  `driving-link ${isActive ? "active" : ""}`
+                }
+              >
+                {item.name}
+              </NavLink>
+            ))}
+          </div>
 
-              <span className="nav-icon-tooltip">{item.name}</span>
-            </NavLink>
-          ))}
+          <div
+            className="driving-road"
+            onClick={handleRoadClick}
+            aria-label="Road navigation"
+          >
+            <div className="driving-lane-line" />
+
+            <div
+              className="driving-car-position"
+              style={{
+                left: `${(carIndex + 0.5) * 25}%`,
+              }}
+            >
+              <svg
+                viewBox="0 0 48 30"
+                className="driving-car"
+                aria-hidden="true"
+              >
+                <rect
+                  x="3"
+                  y="4"
+                  width="42"
+                  height="22"
+                  rx="8"
+                  fill="var(--accent-color, #39F5C5)"
+                  stroke="#07121D"
+                  strokeWidth="2"
+                />
+
+                <rect
+                  x="17"
+                  y="7"
+                  width="14"
+                  height="16"
+                  rx="4"
+                  fill="#0D1728"
+                />
+
+                <rect x="39" y="7" width="4" height="5" rx="1" fill="#FFF2B8" />
+                <rect
+                  x="39"
+                  y="18"
+                  width="4"
+                  height="5"
+                  rx="1"
+                  fill="#FFF2B8"
+                />
+
+                <rect x="5" y="7" width="4" height="5" rx="1" fill="#FF7A7A" />
+                <rect x="5" y="18" width="4" height="5" rx="1" fill="#FF7A7A" />
+              </svg>
+            </div>
+          </div>
         </div>
 
         <ThemePicker />
