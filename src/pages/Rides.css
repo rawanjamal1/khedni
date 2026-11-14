@@ -4,7 +4,7 @@
     overflow: hidden;
     background: #0d1728;
     color: white;
-    padding: 65px 6% 90px;
+    padding: 25px 6% 70px;
 }
 
 .rides-background-glow {
@@ -59,7 +59,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 45px 0 25px;
+    margin: 28px 0 22px;
     gap: 15px;
 }
 
@@ -336,5 +336,149 @@
     .rides-moving-dot {
         animation: none;
         opacity: 1;
+    }
+}
+
+/* =========================
+   SEARCH & FILTERS
+========================= */
+
+.rides-search-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 22px;
+    animation: ridesFadeUp 0.7s ease both;
+}
+
+.rides-search-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 17px 22px;
+    border-radius: 18px;
+    background: #19283b;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.rides-search-box:focus-within {
+    border-color: var(--accent-color, #39f5c5);
+    box-shadow: 0 0 25px rgba(57, 245, 197, 0.1);
+}
+
+.rides-search-icon {
+    font-size: 26px;
+    color: var(--accent-color, #39f5c5);
+    line-height: 1;
+}
+
+.rides-search-box input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: white;
+    font-size: 15px;
+}
+
+.rides-search-box input::placeholder {
+    color: #8497a9;
+}
+
+.rides-clear {
+    background: transparent;
+    border: none;
+    color: #aebdc9;
+    cursor: pointer;
+    font-size: 17px;
+}
+
+.rides-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.rides-filters button {
+    padding: 12px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #c5d2de;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease;
+}
+
+.rides-filters button:hover {
+    border-color: var(--accent-color, #39f5c5);
+    transform: translateY(-3px);
+}
+
+.rides-filters button.active {
+    background: var(--accent-color, #39f5c5);
+    color: #0d1728;
+    border-color: var(--accent-color, #39f5c5);
+    box-shadow: 0 0 20px rgba(57, 245, 197, 0.12);
+}
+
+/* =========================
+   EMPTY STATE
+========================= */
+
+.rides-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 65px 20px;
+    border-radius: 22px;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.03);
+    animation: ridesFadeUp 0.5s ease both;
+}
+
+.rides-empty>span {
+    display: block;
+    font-size: 42px;
+    color: var(--accent-color, #39f5c5);
+    margin-bottom: 15px;
+}
+
+.rides-empty h2 {
+    margin-bottom: 10px;
+}
+
+.rides-empty p {
+    color: #91a5b7;
+}
+
+.rides-empty button {
+    margin-top: 20px;
+    background: var(--accent-color, #39f5c5);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 12px;
+    color: #0d1728;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.25s ease;
+}
+
+.rides-empty button:hover {
+    transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .rides-search-panel,
+    .rides-empty {
+        animation: none;
     }
 }
