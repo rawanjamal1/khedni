@@ -1,0 +1,48 @@
+
+export const rides = [
+  {
+    id: 1,
+    driver: "Ahmad",
+    from: "Danniyeh",
+    to: "Tripoli",
+    time: "5:30 PM",
+    seats: 2,
+    price: 4,
+  },
+  {
+    id: 2,
+    driver: "Sara",
+    from: "Tripoli",
+    to: "Danniyeh",
+    time: "8:00 AM",
+    seats: 3,
+    price: 4,
+  },
+  {
+    id: 3,
+    driver: "Omar",
+    from: "Danniyeh",
+    to: "Tripoli",
+    time: "2:00 PM",
+    seats: 1,
+    price: 5,
+  },
+  {
+    id: 4,
+    driver: "Maya",
+    from: "Tripoli",
+    to: "Danniyeh",
+    time: "10:00 AM",
+    seats: 2,
+    price: 3,
+  },
+  {
+    id: 5,
+    driver: "Karim",
+    from: "Danniyeh",
+    to: "Tripoli",
+    time: "4:00 PM",
+    seats: 3,
+    price: 5,
+  },
+];
