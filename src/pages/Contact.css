@@ -1,0 +1,165 @@
+.contact-page {
+    min-height: 100vh;
+    background: #0d1728;
+    color: white;
+    padding: 120px 6% 60px;
+    overflow: hidden;
+}
+
+.contact-heading {
+    text-align: center;
+}
+
+.contact-heading span {
+    color: #ffc021;
+    font-size: 12px;
+    letter-spacing: 3px;
+}
+
+.contact-heading h1 {
+    font-size: clamp(42px, 6vw, 76px);
+    margin: 15px 0;
+}
+
+.contact-heading p {
+    color: #aab9c9;
+}
+
+.contact-scene {
+    position: relative;
+    min-height: 470px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    perspective: 1200px;
+}
+
+.contact-envelope {
+    width: 270px;
+    height: 175px;
+    position: relative;
+    margin-bottom: 30px;
+    filter: drop-shadow(0 0 35px rgba(255, 192, 33, 0.16));
+    transition: transform 0.7s ease, opacity 0.7s ease;
+}
+
+.envelope-back {
+    position: absolute;
+    inset: 0;
+    background: #24374a;
+    border: 2px solid #ffc021;
+    border-radius: 12px;
+}
+
+.envelope-front {
+    position: absolute;
+    inset: 0;
+    background: #1b2d41;
+    clip-path: polygon(0 0, 50% 65%, 100% 0, 100% 100%, 0 100%);
+    border-radius: 12px;
+    z-index: 2;
+}
+
+.envelope-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 65%;
+    background: #ffc021;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top;
+    transition: transform 0.8s ease;
+    z-index: 3;
+}
+
+.contact-envelope.opened {
+    transform: translateY(80px) scale(0.8);
+    opacity: 0.2;
+}
+
+.contact-envelope.opened .envelope-flap {
+    transform: rotateX(180deg);
+}
+
+.contact-open-btn,
+.contact-send-btn {
+    background: #ffc021;
+    color: #0d1728;
+    border: none;
+    padding: 14px 30px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.contact-open-btn:hover,
+.contact-send-btn:hover {
+    transform: translateY(-4px);
+}
+
+.contact-form {
+    position: absolute;
+    width: min(430px, 90%);
+    padding: 30px;
+    background: #17283a;
+    border: 1px solid rgba(255, 192, 33, 0.25);
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: contactFormReveal 0.8s ease both;
+    z-index: 5;
+}
+
+.contact-form h2 {
+    margin: 0 0 10px;
+}
+
+.contact-form input,
+.contact-form textarea {
+    background: #0d1728;
+    border: 1px solid #35495d;
+    border-radius: 10px;
+    padding: 14px;
+    color: white;
+    font: inherit;
+}
+
+.contact-form textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.contact-close-btn {
+    align-self: flex-end;
+    background: transparent;
+    color: white;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+@keyframes contactFormReveal {
+    from {
+        opacity: 0;
+        transform: translateY(90px) scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 600px) {
+    .contact-page {
+        padding: 110px 5% 40px;
+    }
+
+    .contact-scene {
+        min-height: 530px;
+    }
+}
