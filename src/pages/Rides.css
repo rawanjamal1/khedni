@@ -4,7 +4,7 @@
     overflow: hidden;
     background: #0d1728;
     color: white;
-    padding: 25px 6% 70px;
+    padding: 55px 6% 70px;
 }
 
 .rides-background-glow {
@@ -98,8 +98,7 @@
     padding: 25px;
     position: relative;
     overflow: hidden;
-    opacity: 0;
-    animation: ridesFadeUp 0.65s ease forwards;
+
     transition:
         transform 0.3s ease,
         border-color 0.3s ease,
@@ -480,5 +479,49 @@
     .rides-search-panel,
     .rides-empty {
         animation: none;
+    }
+}
+
+
+
+/* =========================
+   CINEMATIC SCROLL CARDS
+========================= */
+
+.rides-grid {
+    perspective: 1400px;
+    gap: 28px;
+}
+
+.rides-card.cinematic-card {
+    --deck-offset: calc(1 - var(--deck-progress, 1));
+
+    opacity: calc(0.65 + var(--deck-progress, 1) * 0.35);
+
+    transform:
+        translateY(calc(var(--deck-offset) * 65px)) rotateY(calc(var(--deck-offset) * 9deg)) rotateZ(calc(var(--deck-offset) * -3deg)) scale(calc(0.90 + var(--deck-progress, 1) * 0.10));
+
+    transform-origin: center center;
+
+    transition:
+        transform 0.12s linear,
+        opacity 0.12s linear,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+
+    will-change: transform, opacity;
+}
+
+.rides-card.cinematic-card:hover {
+    border-color: var(--accent-color, #39f5c5);
+    box-shadow: 0 25px 55px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rides-card.cinematic-card {
+        transform: none;
+        opacity: 1;
+        transition: none;
+        will-change: auto;
     }
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { rides } from "../data/rides";
 import "./Rides.css";
@@ -6,6 +6,56 @@ import "./Rides.css";
 function Rides() {
   const [search, setSearch] = useState("");
   const [routeFilter, setRouteFilter] = useState("all");
+  const gridRef = useRef(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    let frameId = null;
+
+    function updateScroll() {
+      const grid = gridRef.current;
+      if (!grid) return;
+
+      const rect = grid.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+
+      // Animation starts when cards enter the viewport
+      const start = windowHeight * 0.95;
+      const end = windowHeight * 0.05;
+
+      const progress = Math.min(
+        1,
+        Math.max(0, (start - rect.top) / (start - end)),
+      );
+
+      setScrollProgress(progress);
+    }
+
+    function handleScroll() {
+      if (frameId !== null) return;
+
+      frameId = requestAnimationFrame(() => {
+        updateScroll();
+        frameId = null;
+      });
+    }
+
+    updateScroll();
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+    window.addEventListener("resize", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+
+      if (frameId !== null) {
+        cancelAnimationFrame(frameId);
+      }
+    };
+  }, []);
 
   const filteredRides = rides.filter((ride) => {
     const searchText = search.toLowerCase().trim();
@@ -97,12 +147,15 @@ function Rides() {
           <span className="rides-demo">Live preview · Sample data</span>
         </div>
 
-        <div className="rides-grid">
+        <div className="rides-grid" ref={gridRef}>
           {filteredRides.map((ride, index) => (
             <article
-              className="rides-card"
+              className="rides-card cinematic-card"
               key={ride.id}
-              style={{ animationDelay: `${index * 0.12}s` }}
+              style={{
+                "--deck-progress": scrollProgress,
+                "--deck-position": index % 3,
+              }}
             >
               <div className="rides-card-top">
                 <div className="rides-driver">
