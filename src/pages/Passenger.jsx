@@ -45,6 +45,7 @@ function Passenger() {
   const [bookingStep, setBookingStep] = useState(1);
   const [seatCount, setSeatCount] = useState(1);
   const [fullCar, setFullCar] = useState(false);
+  const [selectedSeats, setSelectedSeats] = useState([]);
   const [userLocation, setUserLocation] = useState(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationError, setLocationError] = useState("");
@@ -88,6 +89,15 @@ function Passenger() {
         timeout: 15000,
         maximumAge: 0,
       },
+    );
+  }
+  function toggleSeat(seat) {
+    if (fullCar) return;
+
+    setSelectedSeats((current) =>
+      current.includes(seat)
+        ? current.filter((item) => item !== seat)
+        : [...current, seat],
     );
   }
   return (
@@ -225,41 +235,75 @@ function Passenger() {
               </>
             ) : bookingStep === 2 ? (
               <div className="passenger-seats-section">
-                <p>How many seats do you need?</p>
+                <p>Choose your seats</p>
 
-                <div className="passenger-seat-counter">
-                  <button
-                    type="button"
-                    disabled={seatCount === 1 || fullCar}
-                    onClick={() => setSeatCount(seatCount - 1)}
-                  >
-                    −
-                  </button>
+                <div className="passenger-car-layout">
+                  <div className="passenger-car-windshield">FRONT OF CAR</div>
 
-                  <span>{fullCar ? "—" : seatCount}</span>
+                  <div className="passenger-car-front">
+                    <button
+                      type="button"
+                      className="passenger-car-seat driver"
+                      disabled
+                    >
+                      🚘
+                      <div>Driver</div>
+                    </button>
 
-                  <button
-                    type="button"
-                    disabled={seatCount === 5 || fullCar}
-                    onClick={() => setSeatCount(seatCount + 1)}
-                  >
-                    +
-                  </button>
+                    {["F1", "F2"].map((seat) => (
+                      <button
+                        key={seat}
+                        type="button"
+                        disabled={fullCar}
+                        className={`passenger-car-seat ${
+                          selectedSeats.includes(seat) || fullCar
+                            ? "selected"
+                            : ""
+                        }`}
+                        onClick={() => toggleSeat(seat)}
+                      >
+                        💺
+                        <div>{seat}</div>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="passenger-car-rear">
+                    {["R1", "R2", "R3"].map((seat) => (
+                      <button
+                        key={seat}
+                        type="button"
+                        disabled={fullCar}
+                        className={`passenger-car-seat ${
+                          selectedSeats.includes(seat) || fullCar
+                            ? "selected"
+                            : ""
+                        }`}
+                        onClick={() => toggleSeat(seat)}
+                      >
+                        💺
+                        <div>{seat}</div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <label className="passenger-full-car">
                   <input
                     type="checkbox"
                     checked={fullCar}
-                    onChange={(e) => setFullCar(e.target.checked)}
+                    onChange={(e) => {
+                      setFullCar(e.target.checked);
+                      setSelectedSeats([]);
+                    }}
                   />
                   Book the entire car
                 </label>
 
-                <p className="passenger-car-note">
+                <p className="passenger-seat-selection-info">
                   {fullCar
-                    ? "Private ride. Pay the equivalent of 3 seats."
-                    : `${seatCount} seat${seatCount > 1 ? "s" : ""} selected`}
+                    ? "Entire car selected — pay for 3 seats"
+                    : `${selectedSeats.length} of 5 seats selected`}
                 </p>
               </div>
             ) : (
@@ -289,7 +333,7 @@ function Passenger() {
                   <strong>
                     {fullCar
                       ? "Entire car"
-                      : `${seatCount} seat${seatCount > 1 ? "s" : ""}`}
+                      : `${selectedSeats.length} seats (${selectedSeats.join(", ")})`}
                   </strong>
                 </div>
 
