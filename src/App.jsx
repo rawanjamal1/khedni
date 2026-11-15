@@ -4,6 +4,8 @@ import Home from "./pages/Home";
 import ChooseRole from "./pages/ChooseRole";
 import Rides from "./pages/Rides";
 import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Passenger from "./pages/Passenger";
 import "./App.css";
 
 function App() {
@@ -16,15 +18,7 @@ function App() {
 
         <Route path="/choose-role" element={<ChooseRole />} />
 
-        <Route
-          path="/passenger"
-          element={
-            <div className="temporary-page">
-              <h1>Passenger Dashboard</h1>
-              <p>Coming soon...</p>
-            </div>
-          }
-        />
+        <Route path="/passenger" element={<Passenger />} />
 
         <Route
           path="/driver"
@@ -40,15 +34,7 @@ function App() {
 
         <Route path="/about" element={<About />} />
 
-        <Route
-          path="/contact"
-          element={
-            <div className="temporary-page">
-              <h1>Contact Us</h1>
-              <p>Contact page coming soon...</p>
-            </div>
-          }
-        />
+        <Route path="/contact" element={<Contact />} />
 
         <Route
           path="*"
