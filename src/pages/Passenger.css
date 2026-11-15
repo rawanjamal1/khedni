@@ -559,3 +559,68 @@
     width: 100%;
     overflow-x: auto;
 }
+
+/* Use My Location Button */
+
+.passenger-location-control {
+    position: absolute;
+    top: 270px;
+    left: 5%;
+    z-index: 600;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.passenger-location-btn {
+    background: #0d1728;
+    color: #ffc021;
+    border: 1px solid #ffc021;
+    border-radius: 30px;
+    padding: 14px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.passenger-location-btn:hover {
+    background: #ffc021;
+    color: #0d1728;
+}
+
+.passenger-location-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.passenger-location-success,
+.passenger-location-error {
+    margin: 0;
+    padding: 10px 14px;
+    background: #0d1728;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.passenger-location-success {
+    color: #39f5c5;
+}
+
+.passenger-location-success small {
+    display: block;
+    margin-top: 5px;
+    color: #c8d2dc;
+}
+
+.passenger-location-error {
+    color: #ff9999;
+}
+
+@media (max-width: 700px) {
+    .passenger-location-control {
+        top: 240px;
+    }
+}

@@ -1,6 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
-import { MapContainer, TileLayer, ZoomControl } from "react-leaflet";
+import {
+  MapContainer,
+  TileLayer,
+  ZoomControl,
+  CircleMarker,
+  Popup,
+  useMap,
+} from "react-leaflet";
 
 import "react-datepicker/dist/react-datepicker.css";
 import "leaflet/dist/leaflet.css";
@@ -17,12 +24,27 @@ const locations = {
     position: [34.4367, 35.8497],
   },
 };
+function FlyToLocation({ userLocation }) {
+  const map = useMap();
 
+  useEffect(() => {
+    if (userLocation) {
+      map.flyTo([userLocation.latitude, userLocation.longitude], 15, {
+        duration: 1.5,
+      });
+    }
+  }, [userLocation, map]);
+
+  return null;
+}
 function Passenger() {
   const [showBooking, setShowBooking] = useState(false);
   const [direction, setDirection] = useState("danniyeh");
 
   const [departureDate, setDepartureDate] = useState(null);
+  const [userLocation, setUserLocation] = useState(null);
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [locationError, setLocationError] = useState("");
 
   const destination = direction === "danniyeh" ? "tripoli" : "danniyeh";
 
@@ -32,7 +54,39 @@ function Passenger() {
   function swapDirection() {
     setDirection(destination);
   }
+  function getMyLocation() {
+    if (!navigator.geolocation) {
+      setLocationError("Geolocation is not supported.");
+      return;
+    }
 
+    setLocationLoading(true);
+    setLocationError("");
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+
+        setUserLocation({ latitude, longitude });
+        setLocationLoading(false);
+      },
+      (error) => {
+        setLocationLoading(false);
+
+        if (error.code === 1) {
+          setLocationError("Location permission denied.");
+        } else {
+          setLocationError("Unable to get your location. Please try again.");
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0,
+      },
+    );
+  }
   return (
     <main className="passenger-page">
       <MapContainer
@@ -47,6 +101,22 @@ function Passenger() {
         />
 
         <ZoomControl position="bottomright" />
+        <FlyToLocation userLocation={userLocation} />
+
+        {userLocation && (
+          <CircleMarker
+            center={[userLocation.latitude, userLocation.longitude]}
+            radius={9}
+            pathOptions={{
+              color: "#ffffff",
+              fillColor: "#39f5c5",
+              fillOpacity: 1,
+              weight: 3,
+            }}
+          >
+            <Popup>Your current location</Popup>
+          </CircleMarker>
+        )}
       </MapContainer>
       <div className="passenger-map-heading">
         <span>KHEDNI / PASSENGER</span>
@@ -69,7 +139,30 @@ function Passenger() {
           ⇄ Swap Direction
         </button>
       </div>
+      <div className="passenger-location-control">
+        <button
+          type="button"
+          className="passenger-location-btn"
+          onClick={getMyLocation}
+          disabled={locationLoading}
+        >
+          {locationLoading ? "Locating..." : "◎ Use My Location"}
+        </button>
 
+        {userLocation && (
+          <p className="passenger-location-success">
+            Location found ✓
+            <small>
+              {userLocation.latitude.toFixed(5)},{" "}
+              {userLocation.longitude.toFixed(5)}
+            </small>
+          </p>
+        )}
+
+        {locationError && (
+          <p className="passenger-location-error">{locationError}</p>
+        )}
+      </div>
       <button
         type="button"
         className="passenger-booking-trigger"
