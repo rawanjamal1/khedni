@@ -43,7 +43,7 @@ function Passenger() {
 
   const [departureDate, setDepartureDate] = useState(null);
   const [bookingStep, setBookingStep] = useState(1);
-  const [seatCount, setSeatCount] = useState(1);
+
   const [fullCar, setFullCar] = useState(false);
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [userLocation, setUserLocation] = useState(null);
@@ -221,16 +221,44 @@ function Passenger() {
                 </p>
 
                 <div className="passenger-schedule-fields">
-                  <DatePicker
-                    selected={departureDate}
-                    onChange={(date) => setDepartureDate(date)}
-                    showTimeSelect
-                    timeIntervals={5}
-                    timeCaption="Departure Time"
-                    dateFormat="MMMM d, yyyy h:mm aa"
-                    minDate={new Date()}
-                    inline
-                  />
+                  <div className="passenger-desktop-calendar">
+                    <DatePicker
+                      selected={departureDate}
+                      onChange={(date) => setDepartureDate(date)}
+                      showTimeSelect
+                      timeIntervals={5}
+                      timeCaption="Departure Time"
+                      dateFormat="MMMM d, yyyy h:mm aa"
+                      minDate={new Date()}
+                      inline
+                    />
+                  </div>
+
+                  <div className="passenger-mobile-datetime">
+                    <label htmlFor="mobile-departure">
+                      Departure date & time
+                    </label>
+
+                    <input
+                      id="mobile-departure"
+                      type="datetime-local"
+                      step="300"
+                      value={
+                        departureDate
+                          ? `${departureDate.getFullYear()}-${String(departureDate.getMonth() + 1).padStart(2, "0")}-${String(departureDate.getDate()).padStart(2, "0")}T${String(departureDate.getHours()).padStart(2, "0")}:${String(departureDate.getMinutes()).padStart(2, "0")}`
+                          : ""
+                      }
+                      min={(() => {
+                        const now = new Date();
+                        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}T${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+                      })()}
+                      onChange={(e) =>
+                        setDepartureDate(
+                          e.target.value ? new Date(e.target.value) : null,
+                        )
+                      }
+                    />
+                  </div>
                 </div>
               </>
             ) : bookingStep === 2 ? (
@@ -376,7 +404,7 @@ function Passenger() {
                   } else {
                     setShowBooking(false);
                     setBookingStep(1);
-                    setSeatCount(1);
+                    setSelectedSeats([]);
                     setFullCar(false);
                     setDepartureDate(null);
                   }

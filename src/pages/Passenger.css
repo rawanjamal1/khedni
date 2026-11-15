@@ -785,3 +785,48 @@
         transition: none;
     }
 }
+
+/* iPhone Safari Calendar Fix */
+
+
+/* Desktop calendar / Mobile native picker */
+
+.passenger-mobile-datetime {
+    display: none;
+}
+
+@media (max-width: 650px) {
+    .passenger-desktop-calendar {
+        display: none;
+    }
+
+    .passenger-schedule-fields {
+        overflow: visible;
+        display: block;
+    }
+
+    .passenger-mobile-datetime {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .passenger-mobile-datetime label {
+        color: #aab9c9;
+        font-size: 14px;
+    }
+
+    .passenger-mobile-datetime input {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 14px;
+        background: #24374a;
+        color: white;
+        border: 1px solid #45576b;
+        border-radius: 12px;
+        font: inherit;
+        color-scheme: dark;
+    }
+}
