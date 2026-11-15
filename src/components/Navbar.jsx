@@ -1,4 +1,5 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import ThemePicker from "./ThemePicker";
 import "./Navbar.css";
 
@@ -12,6 +13,7 @@ const navItems = [
 function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   function handleRoadClick(event) {
     const road = event.currentTarget;
@@ -39,7 +41,47 @@ function Navbar() {
         <span className="brand-name">Khedni</span>
         <span className="brand-arabic">معك</span>
       </Link>
+      <button
+        type="button"
+        className="mobile-menu-toggle"
+        onClick={() => setMenuOpen(!menuOpen)}
+        aria-label="Toggle navigation menu"
+        aria-expanded={menuOpen}
+        aria-controls="mobile-navigation"
+      >
+        {menuOpen ? "✕" : "☰"}
+      </button>
 
+      <div
+        id="mobile-navigation"
+        className={`mobile-navigation ${menuOpen ? "open" : ""}`}
+      >
+        {navItems.map((item) => (
+          <NavLink
+            key={item.name}
+            to={item.path}
+            end={item.path === "/"}
+            onClick={() => setMenuOpen(false)}
+            className={({ isActive }) =>
+              `mobile-nav-link ${isActive ? "active" : ""}`
+            }
+          >
+            {item.name}
+          </NavLink>
+        ))}
+
+        <Link
+          to="/choose-role"
+          className="mobile-nav-cta"
+          onClick={() => setMenuOpen(false)}
+        >
+          Get Started →
+        </Link>
+
+        <div className="mobile-theme-picker">
+          <ThemePicker />
+        </div>
+      </div>
       <div className="navbar-right">
         <div className="driving-navigation" dir="ltr">
           <div className="driving-links">

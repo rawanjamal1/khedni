@@ -539,3 +539,24 @@
         display: none;
     }
 }
+
+/* Fix hero and rides overlap on desktop */
+
+@media (min-width: 901px) {
+    .home-experience {
+        height: auto;
+        min-height: calc(100dvh - 105px);
+        overflow: visible;
+        gap: 30px;
+    }
+
+    .experience-content {
+        flex: none;
+        min-height: 420px;
+    }
+
+    .floating-rides {
+        width: 100%;
+        flex-shrink: 0;
+    }
+}

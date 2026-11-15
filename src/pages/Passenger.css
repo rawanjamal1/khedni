@@ -809,3 +809,95 @@
         font-size: 13px;
     }
 }
+
+/* MOBILE PASSENGER RESPONSIVE FIX */
+
+@media (max-width: 650px) {
+
+    .passenger-page {
+        height: calc(100dvh - 76px);
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .passenger-map {
+        width: 100%;
+        height: 100%;
+    }
+
+    .passenger-map-heading {
+        top: 18px;
+        left: 16px;
+        right: 16px;
+        z-index: 500;
+    }
+
+    .passenger-map-heading h1 {
+        font-size: 28px;
+        margin: 5px 0;
+        letter-spacing: -1px;
+    }
+
+    .passenger-map-heading p {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .passenger-route-controls {
+        top: 125px;
+        left: 16px;
+        right: 16px;
+        padding: 10px;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .passenger-route-label {
+        font-size: 12px;
+        gap: 6px;
+    }
+
+    .passenger-swap-btn {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+    .passenger-location-control {
+        top: 205px;
+        left: 16px;
+        right: 16px;
+    }
+
+    .passenger-location-btn {
+        padding: 10px 14px;
+        font-size: 12px;
+    }
+
+    .passenger-map-hint {
+        bottom: 18px;
+        max-width: calc(100% - 32px);
+        white-space: normal;
+        text-align: center;
+        padding: 10px 14px;
+    }
+
+    .passenger-booking-trigger {
+        position: absolute;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 800;
+        display: block;
+        width: calc(100% - 32px);
+        max-width: 400px;
+        padding: 13px 20px;
+        font-size: 13px;
+    }
+
+    .passenger-booking-sheet {
+        width: 100%;
+        max-height: 88%;
+        padding: 16px 16px 24px;
+        border-radius: 22px 22px 0 0;
+    }
+}
