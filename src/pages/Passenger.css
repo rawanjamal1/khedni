@@ -624,3 +624,188 @@
         top: 240px;
     }
 }
+
+/* STEP 5 — Premium Seat Selection */
+
+.passenger-seats-section {
+    margin: 24px 0;
+    padding: 26px;
+    background: #101e30;
+    border: 1px solid #35495d;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.passenger-seats-section>p:first-child {
+    margin: 0;
+    color: #f3faf8;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.passenger-seat-counter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    margin: 30px 0;
+}
+
+.passenger-seat-counter button {
+    width: 52px;
+    height: 52px;
+    background: #24374a;
+    color: #ffc021;
+    border: 1px solid rgba(255, 192, 33, 0.45);
+    border-radius: 50%;
+    font-size: 27px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.passenger-seat-counter button:hover:not(:disabled) {
+    background: #ffc021;
+    color: #0d1728;
+    transform: scale(1.08);
+}
+
+.passenger-seat-counter button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.passenger-seat-counter span {
+    min-width: 50px;
+    font-size: 40px;
+    font-weight: 800;
+    color: #ffc021;
+}
+
+.passenger-full-car {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    background: #1b3045;
+    border: 1px solid #35495d;
+    border-radius: 14px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.passenger-full-car input {
+    width: 20px;
+    height: 20px;
+    accent-color: #ffc021;
+    cursor: pointer;
+}
+
+.passenger-car-note {
+    margin: 18px 0 0;
+    color: #ffc021;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.passenger-booking-actions {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.passenger-sheet-back {
+    padding: 15px 24px;
+    background: #24374a;
+    color: #ffffff;
+    border: 1px solid #45576b;
+    border-radius: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.passenger-sheet-back:hover {
+    background: #35495d;
+}
+
+.passenger-booking-actions .passenger-sheet-confirm {
+    flex: 1;
+    width: auto;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .passenger-seats-section {
+        padding: 20px 14px;
+    }
+
+    .passenger-seat-counter {
+        gap: 18px;
+    }
+
+    .passenger-seat-counter button {
+        width: 46px;
+        height: 46px;
+    }
+}
+
+/* STEP 6 — Ride Summary */
+
+.passenger-ride-summary {
+    margin: 24px 0;
+    padding: 12px 24px;
+    background: #101e30;
+    border: 1px solid #35495d;
+    border-radius: 20px;
+}
+
+.passenger-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 19px 0;
+    border-bottom: 1px solid #35495d;
+}
+
+.passenger-summary-row span {
+    color: #aab9c9;
+    font-size: 14px;
+}
+
+.passenger-summary-row strong {
+    color: #f3faf8;
+    font-size: 15px;
+    text-align: right;
+}
+
+.passenger-summary-row:last-of-type {
+    border-bottom: none;
+}
+
+.passenger-summary-note {
+    margin: 8px 0 14px;
+    padding: 13px;
+    border-radius: 10px;
+    background: rgba(255, 192, 33, 0.08);
+    color: #ffc021;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    .passenger-ride-summary {
+        padding: 10px 16px;
+    }
+
+    .passenger-summary-row {
+        gap: 12px;
+    }
+
+    .passenger-summary-row strong {
+        font-size: 13px;
+    }
+}

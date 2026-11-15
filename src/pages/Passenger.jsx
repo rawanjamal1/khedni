@@ -42,6 +42,9 @@ function Passenger() {
   const [direction, setDirection] = useState("danniyeh");
 
   const [departureDate, setDepartureDate] = useState(null);
+  const [bookingStep, setBookingStep] = useState(1);
+  const [seatCount, setSeatCount] = useState(1);
+  const [fullCar, setFullCar] = useState(false);
   const [userLocation, setUserLocation] = useState(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationError, setLocationError] = useState("");
@@ -183,7 +186,13 @@ function Passenger() {
             <div className="passenger-sheet-header">
               <div>
                 <span>KHEDNI / BOOKING</span>
-                <h2>Schedule your ride</h2>
+                <h2>
+                  {bookingStep === 1
+                    ? "Schedule your ride"
+                    : bookingStep === 2
+                      ? "Choose your seats"
+                      : "Review your ride"}
+                </h2>
               </div>
 
               <button
@@ -195,44 +204,147 @@ function Passenger() {
                 ✕
               </button>
             </div>
+            {bookingStep === 1 ? (
+              <>
+                <p className="passenger-sheet-description">
+                  Choose your departure date and time.
+                </p>
 
-            <p className="passenger-sheet-description">
-              Choose your departure date and time.
-            </p>
-            <div className="passenger-schedule-fields">
-              <DatePicker
-                selected={departureDate}
-                onChange={(date) => setDepartureDate(date)}
-                showTimeSelect
-                timeIntervals={5}
-                timeCaption="Departure Time"
-                dateFormat="MMMM d, yyyy h:mm aa"
-                minDate={new Date()}
-                inline
-              />
+                <div className="passenger-schedule-fields">
+                  <DatePicker
+                    selected={departureDate}
+                    onChange={(date) => setDepartureDate(date)}
+                    showTimeSelect
+                    timeIntervals={5}
+                    timeCaption="Departure Time"
+                    dateFormat="MMMM d, yyyy h:mm aa"
+                    minDate={new Date()}
+                    inline
+                  />
+                </div>
+              </>
+            ) : bookingStep === 2 ? (
+              <div className="passenger-seats-section">
+                <p>How many seats do you need?</p>
+
+                <div className="passenger-seat-counter">
+                  <button
+                    type="button"
+                    disabled={seatCount === 1 || fullCar}
+                    onClick={() => setSeatCount(seatCount - 1)}
+                  >
+                    −
+                  </button>
+
+                  <span>{fullCar ? "—" : seatCount}</span>
+
+                  <button
+                    type="button"
+                    disabled={seatCount === 5 || fullCar}
+                    onClick={() => setSeatCount(seatCount + 1)}
+                  >
+                    +
+                  </button>
+                </div>
+
+                <label className="passenger-full-car">
+                  <input
+                    type="checkbox"
+                    checked={fullCar}
+                    onChange={(e) => setFullCar(e.target.checked)}
+                  />
+                  Book the entire car
+                </label>
+
+                <p className="passenger-car-note">
+                  {fullCar
+                    ? "Private ride. Pay the equivalent of 3 seats."
+                    : `${seatCount} seat${seatCount > 1 ? "s" : ""} selected`}
+                </p>
+              </div>
+            ) : (
+              <div className="passenger-ride-summary">
+                <div className="passenger-summary-row">
+                  <span>Route</span>
+                  <strong>
+                    {startLocation.name} → {endLocation.name}
+                  </strong>
+                </div>
+
+                <div className="passenger-summary-row">
+                  <span>Departure</span>
+                  <strong>
+                    {departureDate?.toLocaleString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </strong>
+                </div>
+
+                <div className="passenger-summary-row">
+                  <span>Booking</span>
+                  <strong>
+                    {fullCar
+                      ? "Entire car"
+                      : `${seatCount} seat${seatCount > 1 ? "s" : ""}`}
+                  </strong>
+                </div>
+
+                <div className="passenger-summary-row">
+                  <span>Fare</span>
+                  <strong>
+                    {fullCar ? "Equivalent to 3 seats" : "Calculated later"}
+                  </strong>
+                </div>
+
+                <p className="passenger-summary-note">
+                  This is a booking preview. No driver has been assigned yet.
+                </p>
+              </div>
+            )}
+            <div className="passenger-booking-actions">
+              {bookingStep > 1 && (
+                <button
+                  type="button"
+                  className="passenger-sheet-back"
+                  onClick={() => setBookingStep(bookingStep - 1)}
+                >
+                  ← Back
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="passenger-sheet-confirm"
+                onClick={() => {
+                  if (bookingStep === 1) {
+                    if (!departureDate || departureDate <= new Date()) {
+                      alert("Please select a future date and time.");
+                      return;
+                    }
+
+                    setBookingStep(2);
+                  } else if (bookingStep === 2) {
+                    setBookingStep(3);
+                  } else {
+                    setShowBooking(false);
+                    setBookingStep(1);
+                    setSeatCount(1);
+                    setFullCar(false);
+                    setDepartureDate(null);
+                  }
+                }}
+              >
+                {bookingStep === 1
+                  ? "Continue →"
+                  : bookingStep === 2
+                    ? "Review Ride →"
+                    : "Finish Preview ✓"}
+              </button>
             </div>
-
-            <button
-              type="button"
-              className="passenger-sheet-confirm"
-              onClick={() => {
-                if (!departureDate) {
-                  alert("Please select your departure date and time.");
-                  return;
-                }
-
-                if (departureDate <= new Date()) {
-                  alert("Please select a future departure time.");
-                  return;
-                }
-
-                alert(`Selected departure: ${departureDate.toLocaleString()}`);
-
-                setShowBooking(false);
-              }}
-            >
-              Continue →
-            </button>
           </section>
         </div>
       )}
