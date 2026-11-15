@@ -397,3 +397,165 @@
 .passenger-map.leaflet-container {
     background: #0d1728;
 }
+
+/* Khedni Premium Date & Time Picker */
+
+.passenger-schedule-fields {
+    display: flex;
+    justify-content: center;
+    margin: 22px 0;
+}
+
+.passenger-booking-sheet .react-datepicker {
+    display: flex;
+    background: #101e30;
+    border: 1px solid #35495d;
+    border-radius: 18px;
+    overflow: hidden;
+    font-family: inherit;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+.passenger-booking-sheet .react-datepicker__month-container {
+    background: #101e30;
+}
+
+.passenger-booking-sheet .react-datepicker__header {
+    background: #17283a;
+    border-bottom: 1px solid #35495d;
+}
+
+.passenger-booking-sheet .react-datepicker__current-month,
+.passenger-booking-sheet .react-datepicker__day-name,
+.passenger-booking-sheet .react-datepicker__day,
+.passenger-booking-sheet .react-datepicker__time-name,
+.passenger-booking-sheet .react-datepicker-time__header {
+    color: #f3faf8;
+}
+
+.passenger-booking-sheet .react-datepicker__day:hover {
+    background: #24374a;
+    color: white;
+    border-radius: 8px;
+}
+
+.passenger-booking-sheet .react-datepicker__day--selected,
+.passenger-booking-sheet .react-datepicker__day--keyboard-selected {
+    background: #ffc021 !important;
+    color: #0d1728 !important;
+    border-radius: 8px;
+}
+
+.passenger-booking-sheet .react-datepicker__time-container {
+    width: 125px;
+    border-left: 1px solid #35495d;
+    background: #101e30;
+}
+
+.passenger-booking-sheet .react-datepicker__time-container .react-datepicker__time {
+    background: #101e30;
+}
+
+.passenger-booking-sheet .react-datepicker__time-container .react-datepicker__time-box {
+    width: 125px;
+}
+
+.passenger-booking-sheet .react-datepicker__time-list-item {
+    color: #f3faf8;
+}
+
+.passenger-booking-sheet .react-datepicker__time-list-item:hover {
+    background: #24374a !important;
+}
+
+.passenger-booking-sheet .react-datepicker__time-list-item--selected {
+    background: #ffc021 !important;
+    color: #0d1728 !important;
+    font-weight: 700;
+}
+
+.passenger-booking-sheet .react-datepicker__navigation-icon::before {
+    border-color: #ffc021;
+}
+
+.passenger-booking-sheet .react-datepicker__day--disabled {
+    color: #59697a;
+}
+
+.passenger-booking-sheet {
+    width: min(620px, 95%);
+    max-height: 95%;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+/* Calendar refinements */
+
+.passenger-booking-sheet .react-datepicker {
+    font-size: 15px;
+}
+
+.passenger-booking-sheet .react-datepicker__month-container {
+    width: 300px;
+}
+
+.passenger-booking-sheet .react-datepicker__month {
+    margin: 10px;
+}
+
+.passenger-booking-sheet .react-datepicker__day,
+.passenger-booking-sheet .react-datepicker__day-name {
+    width: 34px;
+    line-height: 34px;
+    margin: 2px;
+}
+
+.passenger-booking-sheet .react-datepicker__time-container {
+    width: 140px;
+}
+
+.passenger-booking-sheet .react-datepicker__time-container .react-datepicker__time-box {
+    width: 140px;
+}
+
+/* Prevent time header from overlapping month navigation */
+
+.passenger-booking-sheet .react-datepicker__navigation--next {
+    right: 150px;
+}
+
+.passenger-booking-sheet .react-datepicker-time__header {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Dark scrollbar */
+
+.passenger-booking-sheet .react-datepicker__time-list {
+    scrollbar-width: thin;
+    scrollbar-color: #52657a #101e30;
+}
+
+.passenger-booking-sheet .react-datepicker__time-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.passenger-booking-sheet .react-datepicker__time-list::-webkit-scrollbar-track {
+    background: #101e30;
+}
+
+.passenger-booking-sheet .react-datepicker__time-list::-webkit-scrollbar-thumb {
+    background: #52657a;
+    border-radius: 10px;
+}
+
+.passenger-booking-sheet {
+    width: min(680px, 96%);
+    max-height: 95%;
+    overflow-y: auto;
+}
+
+.passenger-booking-sheet .passenger-schedule-fields {
+    width: 100%;
+    overflow-x: auto;
+}

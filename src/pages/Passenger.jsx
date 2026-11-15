@@ -1,5 +1,8 @@
 import { useState } from "react";
+import DatePicker from "react-datepicker";
 import { MapContainer, TileLayer, ZoomControl } from "react-leaflet";
+
+import "react-datepicker/dist/react-datepicker.css";
 import "leaflet/dist/leaflet.css";
 import "./Passenger.css";
 
@@ -18,8 +21,8 @@ const locations = {
 function Passenger() {
   const [showBooking, setShowBooking] = useState(false);
   const [direction, setDirection] = useState("danniyeh");
-  const [rideDate, setRideDate] = useState("");
-  const [rideTime, setRideTime] = useState("");
+
+  const [departureDate, setDepartureDate] = useState(null);
 
   const destination = direction === "danniyeh" ? "tripoli" : "danniyeh";
 
@@ -104,36 +107,34 @@ function Passenger() {
               Choose your departure date and time.
             </p>
             <div className="passenger-schedule-fields">
-              <label>
-                Departure Date
-                <input
-                  type="date"
-                  value={rideDate}
-                  min={new Date().toLocaleDateString("en-CA")}
-                  onChange={(e) => setRideDate(e.target.value)}
-                />
-              </label>
-
-              <label>
-                Departure Time
-                <input
-                  type="time"
-                  value={rideTime}
-                  onChange={(e) => setRideTime(e.target.value)}
-                />
-              </label>
+              <DatePicker
+                selected={departureDate}
+                onChange={(date) => setDepartureDate(date)}
+                showTimeSelect
+                timeIntervals={5}
+                timeCaption="Departure Time"
+                dateFormat="MMMM d, yyyy h:mm aa"
+                minDate={new Date()}
+                inline
+              />
             </div>
 
             <button
               type="button"
               className="passenger-sheet-confirm"
               onClick={() => {
-                if (!rideDate || !rideTime) {
-                  alert("Please select a date and time.");
+                if (!departureDate) {
+                  alert("Please select your departure date and time.");
                   return;
                 }
 
-                alert(`Ride scheduled for ${rideDate} at ${rideTime}`);
+                if (departureDate <= new Date()) {
+                  alert("Please select a future departure time.");
+                  return;
+                }
+
+                alert(`Selected departure: ${departureDate.toLocaleString()}`);
+
                 setShowBooking(false);
               }}
             >
