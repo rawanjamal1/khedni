@@ -116,3 +116,17 @@ Booking confirmation is currently a frontend preview. Real driver assignment, da
 Rawan Jamal
 
 CSCI426 – Advanced Web Development
+
+## Project Screenshots
+
+### Home Page
+
+![Khedni Home Page](public/screenshots/home.png)
+
+### Rides Page
+
+![Khedni Rides Page](public/screenshots/rides.png)
+
+### Passenger Booking
+
+![Passenger Booking Review](public/screenshots/passenger.png)
