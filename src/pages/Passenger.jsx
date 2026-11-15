@@ -400,6 +400,11 @@ function Passenger() {
 
                     setBookingStep(2);
                   } else if (bookingStep === 2) {
+                    if (!fullCar && selectedSeats.length === 0) {
+                      alert("Please select at least one seat.");
+                      return;
+                    }
+
                     setBookingStep(3);
                   } else {
                     setShowBooking(false);
