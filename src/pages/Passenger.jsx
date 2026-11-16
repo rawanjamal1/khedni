@@ -46,6 +46,7 @@ function Passenger() {
 
   const [fullCar, setFullCar] = useState(false);
   const [selectedSeats, setSelectedSeats] = useState([]);
+  const [seatGenders, setSeatGenders] = useState({});
   const [userLocation, setUserLocation] = useState(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationError, setLocationError] = useState("");
@@ -91,15 +92,75 @@ function Passenger() {
       },
     );
   }
+
   function toggleSeat(seat) {
     if (fullCar) return;
 
-    setSelectedSeats((current) =>
-      current.includes(seat)
-        ? current.filter((item) => item !== seat)
-        : [...current, seat],
-    );
+    if (selectedSeats.includes(seat)) {
+      setSelectedSeats((current) => current.filter((item) => item !== seat));
+
+      setSeatGenders((current) => {
+        const updated = { ...current };
+        delete updated[seat];
+        return updated;
+      });
+    } else {
+      setSelectedSeats((current) => [...current, seat]);
+    }
   }
+
+  function selectSeatGender(seat, gender) {
+    setSeatGenders((current) => ({
+      ...current,
+      [seat]: gender,
+    }));
+  }
+
+  function validateSeating() {
+    if (fullCar) return true;
+
+    const frontSeats = ["F1", "F2"];
+    const rearSeats = ["R1", "R2", "R3"];
+
+    // Check front seats when both are selected
+    if (frontSeats.every((seat) => selectedSeats.includes(seat))) {
+      if (seatGenders.F1 !== seatGenders.F2) {
+        alert("Front seats must have the same gender.");
+        return false;
+      }
+    }
+
+    // Check rear seats when all three are selected
+    if (rearSeats.every((seat) => selectedSeats.includes(seat))) {
+      const rearCombination = rearSeats
+        .map((seat) => seatGenders[seat])
+        .join("-");
+
+      const allowedCombinations = [
+        "male-male-male",
+        "female-female-female",
+        "male-female-female",
+        "female-female-male",
+      ];
+
+      if (!allowedCombinations.includes(rearCombination)) {
+        alert("This rear seating combination is not allowed.");
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  function closeBooking() {
+    setShowBooking(false);
+    setBookingStep(1);
+    setDepartureDate(null);
+    setSelectedSeats([]);
+    setSeatGenders({});
+    setFullCar(false);
+  }
+
   return (
     <main className="passenger-page">
       <MapContainer
@@ -187,7 +248,7 @@ function Passenger() {
         <div className="passenger-booking-overlay">
           <div
             className="passenger-booking-backdrop"
-            onClick={() => setShowBooking(false)}
+            onClick={closeBooking}
           ></div>
 
           <section className="passenger-booking-sheet">
@@ -208,7 +269,7 @@ function Passenger() {
               <button
                 type="button"
                 className="passenger-sheet-close"
-                onClick={() => setShowBooking(false)}
+                onClick={closeBooking}
                 aria-label="Close booking"
               >
                 ✕
@@ -263,16 +324,16 @@ function Passenger() {
               </>
             ) : bookingStep === 2 ? (
               <div className="passenger-seats-section">
-                <p>Choose your seats</p>
+                <p className="passenger-sheet-description">
+                  Select your seats or book the entire car.
+                </p>
 
                 <div className="passenger-car-layout">
-                  <div className="passenger-car-windshield">FRONT OF CAR</div>
-
                   <div className="passenger-car-front">
                     <button
                       type="button"
-                      className="passenger-car-seat driver"
                       disabled
+                      className="passenger-car-seat driver"
                     >
                       🚘
                       <div>Driver</div>
@@ -323,16 +384,45 @@ function Passenger() {
                     onChange={(e) => {
                       setFullCar(e.target.checked);
                       setSelectedSeats([]);
+                      setSeatGenders({});
                     }}
                   />
                   Book the entire car
                 </label>
 
-                <p className="passenger-seat-selection-info">
-                  {fullCar
-                    ? "Entire car selected — pay for 3 seats"
-                    : `${selectedSeats.length} of 5 seats selected`}
-                </p>
+                {!fullCar && selectedSeats.length > 0 && (
+                  <div className="passenger-gender-section">
+                    <p>Choose gender for each selected seat</p>
+
+                    {selectedSeats.map((seat) => (
+                      <div className="passenger-gender-row" key={seat}>
+                        <span>{seat}</span>
+
+                        <div className="passenger-gender-options">
+                          <button
+                            type="button"
+                            className={
+                              seatGenders[seat] === "male" ? "active" : ""
+                            }
+                            onClick={() => selectSeatGender(seat, "male")}
+                          >
+                            Male
+                          </button>
+
+                          <button
+                            type="button"
+                            className={
+                              seatGenders[seat] === "female" ? "active" : ""
+                            }
+                            onClick={() => selectSeatGender(seat, "female")}
+                          >
+                            Female
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ) : (
               <div className="passenger-ride-summary">
@@ -364,6 +454,20 @@ function Passenger() {
                       : `${selectedSeats.length} seats (${selectedSeats.join(", ")})`}
                   </strong>
                 </div>
+
+                {!fullCar && (
+                  <div className="passenger-summary-row">
+                    <span>Passengers</span>
+                    <strong>
+                      {selectedSeats
+                        .map((seat) => {
+                          const gender = seatGenders[seat];
+                          return `${seat}: ${gender === "male" ? "Male" : "Female"}`;
+                        })
+                        .join(", ")}
+                    </strong>
+                  </div>
+                )}
 
                 <div className="passenger-summary-row">
                   <span>Fare</span>
@@ -405,13 +509,20 @@ function Passenger() {
                       return;
                     }
 
+                    if (
+                      !fullCar &&
+                      selectedSeats.some((seat) => !seatGenders[seat])
+                    ) {
+                      alert("Please select a gender for each seat.");
+                      return;
+                    }
+                    if (!validateSeating()) {
+                      return;
+                    }
+
                     setBookingStep(3);
                   } else {
-                    setShowBooking(false);
-                    setBookingStep(1);
-                    setSelectedSeats([]);
-                    setFullCar(false);
-                    setDepartureDate(null);
+                    closeBooking();
                   }
                 }}
               >

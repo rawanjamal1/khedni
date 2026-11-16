@@ -830,3 +830,153 @@
         color-scheme: dark;
     }
 }
+
+/* iPhone Safari Date & Time Input Fix */
+
+@media (max-width: 650px) {
+    .passenger-mobile-datetime input {
+        display: block;
+        width: 100%;
+        min-height: 55px;
+        font-size: 16px;
+        background-color: #24374a;
+        color: #ffffff;
+        -webkit-text-fill-color: #ffffff;
+        color-scheme: dark;
+        appearance: auto;
+        -webkit-appearance: auto;
+    }
+
+    .passenger-mobile-datetime input::-webkit-datetime-edit {
+        color: #ffffff;
+        -webkit-text-fill-color: #ffffff;
+    }
+}
+
+/* PASSENGER GENDER */
+
+.passenger-gender-section {
+    margin-top: 14px;
+    text-align: center;
+}
+
+.passenger-gender-section p {
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #f3faf8;
+}
+
+.passenger-gender-options {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.passenger-gender-options button {
+    flex: 1;
+    padding: 12px;
+    background: #24374a;
+    color: white;
+    border: 1px solid #45576b;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.passenger-gender-options button.active {
+    background: #ffc021;
+    color: #0d1728;
+    border-color: #ffc021;
+}
+
+/* Compact gender selection */
+
+.passenger-gender-section {
+    margin-top: 12px;
+}
+
+.passenger-gender-section>p {
+    margin-bottom: 12px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.passenger-gender-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    background: #17283a;
+    border: 1px solid #35495d;
+    border-radius: 12px;
+}
+
+.passenger-gender-row>span {
+    min-width: 35px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffc021;
+}
+
+.passenger-gender-row .passenger-gender-options {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    max-width: none;
+}
+
+.passenger-gender-row .passenger-gender-options button {
+    flex: 1;
+    padding: 9px 12px;
+    font-size: 12px;
+}
+
+@media (max-width: 650px) {
+    .passenger-gender-row {
+        padding: 7px;
+        gap: 8px;
+    }
+
+    .passenger-gender-row>span {
+        min-width: 25px;
+    }
+
+    .passenger-gender-row .passenger-gender-options button {
+        padding: 9px 5px;
+    }
+}
+
+/* Keep booking sheet inside the screen */
+
+.passenger-booking-sheet {
+    max-height: calc(100dvh - 110px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.passenger-seats-section {
+    min-height: 0;
+}
+
+.passenger-gender-section {
+    margin-top: 10px;
+}
+
+.passenger-gender-row {
+    margin-bottom: 5px;
+    padding: 6px 10px;
+}
+
+.passenger-gender-row .passenger-gender-options button {
+    padding: 7px 10px;
+}
+
+@media (max-width: 650px) {
+    .passenger-booking-sheet {
+        max-height: calc(100dvh - 24px);
+    }
+}
