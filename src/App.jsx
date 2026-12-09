@@ -1,5 +1,8 @@
 import { Routes, Route } from "react-router-dom";
-import Navbar from "./components/Navbar";
+import ThemeProvider from "./context/ThemeProvider";
+import PublicLayout from "./layouts/PublicLayout";
+import WorkspaceLayout from "./layouts/WorkspaceLayout";
+import Driver from "./pages/Driver";
 import Home from "./pages/Home";
 import ChooseRole from "./pages/ChooseRole";
 import Rides from "./pages/Rides";
@@ -10,42 +13,24 @@ import "./App.css";
 
 function App() {
   return (
-    <>
-      <Navbar />
-
+    <ThemeProvider>
       <Routes>
-        <Route path="/" element={<Home />} />
-
-        <Route path="/choose-role" element={<ChooseRole />} />
-
-        <Route path="/passenger" element={<Passenger />} />
-
-        <Route
-          path="/driver"
-          element={
-            <div className="temporary-page">
-              <h1>Driver Dashboard</h1>
-              <p>Coming soon...</p>
-            </div>
-          }
-        />
-
-        <Route path="/rides" element={<Rides />} />
-
-        <Route path="/about" element={<About />} />
-
-        <Route path="/contact" element={<Contact />} />
-
-        <Route
-          path="*"
-          element={
-            <div className="temporary-page">
-              <h1>Page Not Found</h1>
-            </div>
-          }
-        />
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/choose-role" element={<ChooseRole />} />
+          <Route path="/rides" element={<Rides />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<main className="temporary-page"><h1>Page Not Found</h1></main>} />
+        </Route>
+        <Route path="/passenger" element={<WorkspaceLayout key="passenger" role="passenger" />}>
+          <Route index element={<Passenger />} />
+        </Route>
+        <Route path="/driver" element={<WorkspaceLayout key="captain" role="captain" />}>
+          <Route index element={<Driver />} />
+        </Route>
       </Routes>
-    </>
+    </ThemeProvider>
   );
 }
 

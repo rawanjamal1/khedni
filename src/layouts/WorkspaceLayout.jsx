@@ -1,0 +1,67 @@
+import { useRef, useState } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import BrandLogo from "../components/navigation/BrandLogo";
+import { DashboardSidebar, MobileNavigation } from "../components/navigation/Navigation";
+import ThemeSwitcher from "../components/navigation/ThemeSwitcher";
+import { IconButton } from "../components/ui/Controls";
+import Dialog from "../components/ui/Dialog";
+import { Badge } from "../components/ui/Surfaces";
+
+const contact = { to: "/contact", label: "Contact", mark: "✉" };
+const home = { to: "/", label: "Home", mark: "⌂" };
+
+const workspaces = {
+  passenger: {
+    title: "Passenger",
+    items: [
+      { to: "/passenger", label: "Passenger", mark: "◎" },
+      { to: "/rides", label: "Browse rides", mark: "↝" },
+      contact,
+      home,
+    ],
+  },
+  captain: {
+    title: "Captain Hub",
+    items: [
+      { to: "/driver", label: "Captain Hub", mark: "◎" },
+      { to: "/passenger", label: "Passenger view", mark: "↝" },
+      contact,
+      home,
+    ],
+  },
+};
+
+export default function WorkspaceLayout({ role }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileTrigger = useRef(null);
+  const { pathname } = useLocation();
+  const { items, title } = workspaces[role];
+
+  return (
+    <div className="workspace" data-workspace={role} data-collapsed={collapsed}>
+      <DashboardSidebar items={items} title={title} collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
+      <div className="workspace-content">
+        <header className="workspace-header">
+          <div className="workspace-mobile-brand"><BrandLogo compact /></div>
+          <div className="workspace-heading">
+            <strong>{title}</strong>
+            <Badge>DNK ↔ TRP</Badge>
+          </div>
+          <div className="workspace-actions">
+            <ThemeSwitcher />
+            <IconButton ref={profileTrigger} label="Workspace profile" aria-haspopup="dialog" onClick={() => setProfileOpen(true)}>◎</IconButton>
+            <MobileNavigation key={pathname} items={items} />
+          </div>
+        </header>
+        <div className="workspace-page"><Outlet /></div>
+      </div>
+      {profileOpen && (
+        <Dialog title="Workspace profile" returnFocus={profileTrigger} onClose={() => setProfileOpen(false)}>
+          <p>Current workspace: <strong>{title}</strong></p>
+          <Link className="ui-button ui-button--primary" to="/choose-role">Choose workspace</Link>
+        </Dialog>
+      )}
+    </div>
+  );
+}

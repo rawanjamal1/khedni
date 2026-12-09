@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
+import { ErrorState, LoadingState } from "../components/ui/Surfaces";
 import {
   MapContainer,
   TileLayer,
@@ -220,7 +221,7 @@ function Passenger() {
           onClick={getMyLocation}
           disabled={locationLoading}
         >
-          {locationLoading ? "Locating..." : "◎ Use My Location"}
+          {locationLoading ? <LoadingState>Locating...</LoadingState> : "◎ Use My Location"}
         </button>
 
         {userLocation && (
@@ -234,7 +235,7 @@ function Passenger() {
         )}
 
         {locationError && (
-          <p className="passenger-location-error">{locationError}</p>
+          <ErrorState className="passenger-location-error">{locationError}</ErrorState>
         )}
       </div>
       <button

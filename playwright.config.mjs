@@ -2,9 +2,10 @@ import { defineConfig, devices } from '@playwright/test';
 import process from 'node:process';
 
 const baseURL = 'http://127.0.0.1:4179';
+const viteCommand = process.env.KHEDNI_TEST_PREVIEW === '1' ? 'preview' : 'dev';
 
 export default defineConfig({
-  testDir: './tests/e2e/v1',
+  testDir: './tests/e2e',
   outputDir: 'node_modules/.cache/khedni-playwright',
   workers: 2,
   use: { baseURL },
@@ -19,7 +20,7 @@ export default defineConfig({
       : []),
   ],
   webServer: {
-    command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4179 --strictPort',
+    command: `node node_modules/vite/bin/vite.js ${viteCommand} --host 127.0.0.1 --port 4179 --strictPort`,
     url: baseURL,
   },
 });

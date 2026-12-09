@@ -1,0 +1,88 @@
+:root {
+  --midnight: #0d1728;
+  --slate: #24374a;
+  --mint: #39f5c5;
+  --gold: #ffc021;
+  --off-white: #f3faf8;
+  --accent-color: var(--mint);
+  --on-accent: var(--midnight);
+  --primary-dark: var(--midnight);
+  --secondary-dark: var(--slate);
+  --light-background: var(--off-white);
+
+  color-scheme: dark;
+  --surface: var(--midnight);
+  --panel: #18273a;
+  --panel-raised: #223449;
+  --text: var(--off-white);
+  --muted: #b7c5d2;
+  --outline: #687d90;
+  --line: #394d60;
+  --accent-text: var(--accent-color);
+  --success-bg: #153b33;
+  --success-text: #98f0d1;
+  --warning-bg: #3d301a;
+  --warning-text: #ffdc84;
+  --error-bg: #49262f;
+  --error-text: #ffc0c9;
+
+  --font-heading: Manrope, system-ui, sans-serif;
+  --font-body: Lato, system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+  --font-arabic: Cairo, "Segoe UI", sans-serif;
+  --display-size: clamp(1.875rem, 1.55rem + 1.5vw, 2.75rem);
+  --heading-size: clamp(1.25rem, 1.15rem + .65vw, 1.75rem);
+  --label-size: .875rem;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --gutter: clamp(.75rem, 2.25vw, 1.5rem);
+  --radius-sm: .375rem;
+  --radius-control: .75rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
+  --radius-pill: 999px;
+  --stroke: 1px solid var(--line);
+  --shadow-card: 0 10px 32px #0d172814;
+  --shadow-floating: 0 14px 42px #090f2040;
+  --focus-ring: 2px solid var(--accent-text);
+  --tap-size: 2.75rem;
+  --layer-navigation: 1000;
+  --layer-menu: 2;
+  --motion-state: 150ms;
+  --motion-enter: 240ms;
+  --motion-exit: 160ms;
+  --ease-state: cubic-bezier(.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(.16, 1, .3, 1);
+  --ease-exit: cubic-bezier(.3, 0, 1, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --surface: var(--off-white);
+  --panel: #fff;
+  --panel-raised: #e2efea;
+  --text: var(--midnight);
+  --muted: #435564;
+  --outline: #6a7b83;
+  --line: #c5d4d2;
+  --accent-text: color-mix(in srgb, var(--accent-color) 24%, var(--midnight));
+  --success-bg: #d4f5e8;
+  --success-text: #00654d;
+  --warning-bg: #ffefd5;
+  --warning-text: #705000;
+  --error-bg: #fce3e6;
+  --error-text: #8a1728;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-state: 0ms;
+    --motion-enter: 0ms;
+    --motion-exit: 0ms;
+  }
+}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { FormField, Input, Select } from "../components/ui/Controls";
 import "./Contact.css";
 
 const countries = [
@@ -148,10 +149,10 @@ function Contact() {
                 </button>
               </div>
 
-              <div className="contact-field">
-                <label htmlFor="contact-name">Your name</label>
-                <input
+              <FormField className="contact-field" id="contact-name" label="Your name" error={errors.name}>
+                <Input
                   id="contact-name"
+                  error={errors.name}
                   type="text"
                   placeholder="Enter your name"
                   value={name}
@@ -160,10 +161,7 @@ function Contact() {
                     setErrors((prev) => ({ ...prev, name: "" }));
                   }}
                 />
-                {errors.name && (
-                  <small className="contact-error">{errors.name}</small>
-                )}
-              </div>
+              </FormField>
 
               <div className="contact-field">
                 <label>How can we reach you?</label>
@@ -219,12 +217,11 @@ function Contact() {
                 </div>
               </div>
 
-              <div className="contact-field">
-                {contactMethod === "email" ? (
-                  <>
-                    <label htmlFor="contact-email">Email address</label>
-                    <input
+              {contactMethod === "email" ? (
+                  <FormField className="contact-field" id="contact-email" label="Email address" error={errors.contact}>
+                    <Input
                       id="contact-email"
+                      error={errors.contact}
                       type="email"
                       placeholder="name@example.com"
                       value={email}
@@ -236,13 +233,11 @@ function Contact() {
                         }));
                       }}
                     />
-                  </>
+                  </FormField>
                 ) : (
-                  <>
-                    <label htmlFor="contact-phone">WhatsApp number</label>
-
+                  <FormField className="contact-field" id="contact-phone" label="WhatsApp number" error={errors.contact}>
                     <div className="contact-phone-group">
-                      <select
+                      <Select
                         aria-label="Country code"
                         value={countryCode}
                         onChange={(event) => {
@@ -259,10 +254,11 @@ function Contact() {
                             {country.flag} {country.code}
                           </option>
                         ))}
-                      </select>
+                      </Select>
 
-                      <input
+                      <Input
                         id="contact-phone"
+                        error={errors.contact}
                         type="tel"
                         inputMode="numeric"
                         autoComplete="tel-national"
@@ -272,18 +268,14 @@ function Contact() {
                         onChange={handlePhoneChange}
                       />
                     </div>
-                  </>
-                )}
+                  </FormField>
+              )}
 
-                {errors.contact && (
-                  <small className="contact-error">{errors.contact}</small>
-                )}
-              </div>
-
-              <div className="contact-field">
-                <label htmlFor="contact-message">Your message</label>
+              <FormField className="contact-field" id="contact-message" label="Your message" error={errors.message}>
                 <textarea
                   id="contact-message"
+                  aria-invalid={errors.message ? true : undefined}
+                  aria-describedby={errors.message ? "contact-message-error" : undefined}
                   placeholder="How can we help?"
                   value={message}
                   onChange={(event) => {
@@ -294,10 +286,7 @@ function Contact() {
                     }));
                   }}
                 />
-                {errors.message && (
-                  <small className="contact-error">{errors.message}</small>
-                )}
-              </div>
+              </FormField>
 
               <button type="submit" className="contact-send-btn">
                 Send Message ↗

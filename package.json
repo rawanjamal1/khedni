@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:v1": "playwright test"
+    "test:v1": "playwright test tests/e2e/v1",
+    "test:foundation": "playwright test tests/e2e/foundation"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
