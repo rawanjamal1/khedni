@@ -25,13 +25,15 @@
   --warning-text: #ffdc84;
   --error-bg: #49262f;
   --error-text: #ffc0c9;
+  --info-bg: #213b53;
+  --info-text: #b9dbf8;
 
   --font-heading: Manrope, system-ui, sans-serif;
   --font-body: Lato, system-ui, sans-serif;
   --font-mono: "Source Code Pro", ui-monospace, monospace;
   --font-arabic: Cairo, "Segoe UI", sans-serif;
-  --display-size: clamp(1.875rem, 1.55rem + 1.5vw, 2.75rem);
-  --heading-size: clamp(1.25rem, 1.15rem + .65vw, 1.75rem);
+  --display-size: clamp(1.78rem, 1.48rem + 1.3vw, 2.55rem);
+  --heading-size: clamp(1.18rem, 1.04rem + .57vw, 1.55rem);
   --label-size: .875rem;
   --space-1: .25rem;
   --space-2: .5rem;
@@ -77,6 +79,8 @@
   --warning-text: #705000;
   --error-bg: #fce3e6;
   --error-text: #8a1728;
+  --info-bg: #e4eff9;
+  --info-text: #244e74;
 }
 
 @media (prefers-reduced-motion: reduce) {

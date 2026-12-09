@@ -118,3 +118,20 @@ test("shared profile and support persist across reload", async ({ page }) => {
   await page.goto("/driver/support");
   await expect(page.getByText(/SUP-.*Cabin question/)).toBeVisible();
 });
+
+test("wallet flip, demo default card, and appearance studio preserve their intended controls", async ({ page }) => {
+  await page.goto("/passenger/wallet");
+  await page.getByRole("button", { name: "Byblos Horizon", exact: true }).click();
+  await page.getByRole("button", { name: "Flip card" }).click();
+  await expect(page.getByRole("button", { name: "Flip card" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".demo-card-back")).toHaveAttribute("aria-hidden", "false");
+  await page.getByRole("button", { name: "Set as default" }).click();
+  await expect(page.getByText("Byblos Horizon is your default demo card.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Byblos Horizon", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/passenger/settings");
+  await page.getByRole("button", { name: "Appearance", exact: true }).click();
+  const modes = page.getByRole("group", { name: "Appearance mode" });
+  await expect(modes.getByRole("button")).toHaveCount(3);
+  await expect(page.getByLabel("Accent", { exact: true })).toHaveCount(0);
+});

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import process from "node:process";
 import { initialDemo } from "../../../src/services/demo.js";
 
 const widths = [320, 360, 375, 390, 393, 414, 430, 440, 768, 820, 1024, 1280, 1440, 1920];
@@ -58,6 +59,24 @@ test("booking confirmation dialog fits mobile and tablet landscape", async ({ pa
 
 test("capture desktop, mobile, and tablet references", async ({ page }, info) => {
   test.skip(info.project.name !== "chrome", "One representative screenshot per layout.");
+  test.setTimeout(90_000);
+  if (process.env.KHEDNI_REVIEW_ALL === "1") {
+    await page.setViewportSize({ width: 1440, height: 960 });
+    for (const [route, title] of screens) {
+      await page.goto(route);
+      await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+      const filename = route === "/" ? "landing" : route.slice(1).replaceAll("/", "-");
+      await page.screenshot({ path: info.outputPath(`surface-${filename}.png`), animations: "disabled" });
+    }
+    await page.goto("/passenger/rides/corridor-1/seats");
+    await page.getByRole("button", { name: "Entire car", exact: true }).click();
+    await page.getByRole("button", { name: /Review booking/ }).click();
+    await expect(page.getByRole("dialog", { name: "Review your booking" })).toBeVisible();
+    await page.screenshot({ path: info.outputPath("surface-booking-review.png"), animations: "disabled" });
+    await page.goto("/rides");
+    await expect(page.getByRole("heading", { name: "Explore corridor rides" })).toBeVisible();
+    await page.screenshot({ path: info.outputPath("public-rides.png"), animations: "disabled" });
+  }
   for (const [name, width, height, route] of [
     ["landing-desktop", 1440, 900, "/"],
     ["passenger-mobile", 393, 852, "/passenger"],
@@ -68,5 +87,13 @@ test("capture desktop, mobile, and tablet references", async ({ page }, info) =>
     await page.goto(route);
     await expect(page.locator("main h1")).toBeVisible();
     await page.screenshot({ path: info.outputPath(`${name}.png`), animations: "disabled", fullPage: true });
+  }
+  if (process.env.KHEDNI_REVIEW_ALL === "1") {
+    await page.evaluate(() => localStorage.setItem("khedni-theme", "Light"));
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto("/passenger/wallet");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.getByRole("heading", { name: "Mobility wallet" })).toBeVisible();
+    await page.screenshot({ path: info.outputPath("wallet-tablet-light.png"), animations: "disabled", fullPage: true });
   }
 });

@@ -26,6 +26,7 @@ export default function RideMap({ from = "Danniyeh", to = "Tripoli", locate = fa
     );
   }
   return <div className="ride-map">
+    <div className="map-caption"><strong>Corridor map</strong><span>Illustrative route</span></div>
     <MapContainer center={[34.41, 35.94]} zoom={11} scrollWheelZoom={false} aria-label="Danniyeh–Tripoli route map">
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
       <MapView from={from} to={to} location={location} />

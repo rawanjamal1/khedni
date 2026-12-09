@@ -8,7 +8,10 @@ export function Badge({ children, tone = "neutral" }) {
   return <span className={`ui-badge ui-badge--${tone}`}>{children}</span>;
 }
 
-const statusTones = { confirmed: "success", completed: "success", pending: "warning", cancelled: "error", rejected: "error" };
+const statusTones = {
+  confirmed: "success", completed: "success", pending: "warning", cash_due: "warning",
+  awaiting_payment: "info", cancelled: "error", rejected: "error", expired: "error",
+};
 
 export function StatusBadge({ status, children }) {
   return <Badge tone={Object.hasOwn(statusTones, status) ? statusTones[status] : "neutral"}>{children ?? status}</Badge>;

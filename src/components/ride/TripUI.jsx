@@ -23,27 +23,39 @@ export function RideCard({ ride, bookings, now }) {
   const occupied = cabinInventory(ride, bookings, now);
   const available = ride.openSeats.filter((id) => !occupied[id]).length;
   return <article className="trip-card ride-list-card">
-    <div className="trip-between"><div className="ride-person"><span className="trip-avatar" aria-hidden="true">{ride.captain.charAt(0)}</span><div><strong>{ride.captain}</strong><small>{ride.vehicle}</small></div></div><VehicleImage className="ride-thumbnail" ride={ride} /></div>
+    <div className="ride-person"><VehicleImage className="ride-thumbnail" ride={ride} />
+      {!ride.vehicleImage && <span className="trip-avatar" aria-hidden="true">{ride.captain.charAt(0)}</span>}
+      <div><strong>{ride.captain}</strong><small>{ride.vehicle}</small></div></div>
     <RouteLine ride={ride} />
-    <div className="trip-between"><span>{displayTime(ride.departure)} · {available} open</span><strong className="trip-mono">{funds(ride.fare)} / seat</strong></div>
+    <div className="ride-facts"><time dateTime={ride.departure}>{displayTime(ride.departure)}</time><span>{available} open</span><strong className="trip-mono">{funds(ride.fare)} <small>/ seat</small></strong></div>
     <Link to={`/passenger/rides/${ride.id}`} className="ui-button ui-button--secondary">View ride →</Link>
   </article>;
 }
 
-export function Cabin({ selected = {}, occupied = {}, openSeats = seats, onSelect, disabled = false }) {
+export function Cabin({ selected = {}, occupied = {}, openSeats = seats, onSelect, disabled = false, fullCar = false }) {
   function renderSeat(id) {
     const state = occupied[id]?.status || (!openSeats.includes(id) ? "unavailable" : "available");
-    const chosen = Object.hasOwn(selected, id);
-    const content = <><span>{id}</span><small>{chosen ? "Selected" : state}</small></>;
+    const chosen = state === "available" && Object.hasOwn(selected, id);
+    const gender = chosen ? selected[id] : occupied[id]?.gender;
+    const assignment = gender === "F" ? "Female" : gender === "M" ? "Male" : "";
+    const content = <><span>{id}</span><small>{chosen ? assignment || "Selected" : state}</small></>;
     return onSelect ? <button type="button" className="cabin-seat" key={id} data-state={chosen ? "selected" : state}
-      aria-label={`Seat ${id}, ${chosen ? "selected" : state}`} aria-pressed={chosen}
+      aria-label={`Seat ${id}, ${chosen ? "selected" : state}${assignment ? `, ${assignment}` : ""}`} aria-pressed={chosen}
       disabled={disabled || state !== "available"} onClick={() => onSelect(id)}>{content}</button>
       : <div key={id} className="cabin-seat" data-state={state}>{content}</div>;
   }
-  return <div className="cabin-art" aria-label="Five-seat cabin map">
+  return <div className="cabin-art" data-full-car={fullCar} aria-label="Five-seat cabin map">
     <div className="cabin-glass" aria-hidden="true" />
     <div className="cabin-row"><div className="cabin-seat" data-state="unavailable">Driver</div>{seats.slice(0, 2).map(renderSeat)}</div>
     <div className="cabin-row">{seats.slice(2).map(renderSeat)}</div>
     <div className="cabin-glass rear-glass" aria-hidden="true" />
+  </div>;
+}
+
+export function CabinLegend() {
+  return <div className="cabin-legend" aria-label="Seat legend">
+    {["Available", "Selected", "Held", "Reserved", "Unavailable"].map((label) => (
+      <span key={label} data-seat-state={label.toLowerCase()}>{label}</span>
+    ))}
   </div>;
 }

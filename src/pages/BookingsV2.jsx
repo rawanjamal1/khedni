@@ -4,7 +4,7 @@ import { useDemo } from "../context/demo";
 import { bookingStatus, funds, walletBalance } from "../domain/booking";
 import { stops } from "../services/demo";
 import { Button, SegmentedControl } from "../components/ui/Controls";
-import CorridorArt from "../components/CorridorArt";
+import { Badge, StatusBadge } from "../components/ui/Surfaces";
 import { MapPanel, RouteLine } from "../components/ride/TripUI";
 import { displayDate, displayTime, statusLabels } from "../components/ride/tripFormat";
 import { BookingSummary } from "./PassengerV2";
@@ -33,7 +33,9 @@ export function MyBookings() {
       const ride = state.rides.find((item) => item.id === booking.rideId);
       return <article key={booking.id} className="trip-card"><BookingSummary booking={booking} ride={ride} now={now} /><div><Link to={`/passenger/bookings/${booking.id}`}>View booking →</Link></div></article>;
     })}{!list.length && <section className="trip-card"><h2>No bookings in this view</h2><Link to="/passenger">Explore departures</Link></section>}</div>
-    <section className="trip-card"><h2>Your corridor timeline</h2><CorridorArt stop={list.length ? 1 : 0} /><p>Request a seat, wait for captain approval, then choose your payment to receive a ticket.</p></section></div>
+    <section className="trip-card journey-board"><h2>Your corridor timeline</h2>
+      <ol className="trip-timeline"><li><strong>Request a seat</strong><span>Your selected seats are held.</span></li><li><strong>Wait for captain approval</strong><span>Review the decision in your booking.</span></li><li><strong>Choose payment</strong><span>Open your boarding pass after confirmation.</span></li></ol>
+    </section></div>
   </main>;
 }
 
@@ -48,7 +50,7 @@ export function BookingDetail() {
     setNotice(result.error || "Booking cancelled. Cabin inventory released.");
     setConfirmCancel(false);
   }
-  return <main className="trip-page"><Link to="/passenger/bookings">← My bookings</Link><h1>Booking status</h1>
+  return <main className="trip-page"><Link className="trip-back" to="/passenger/bookings">← My bookings</Link><h1>Booking status</h1>
     <div className="trip-columns"><article className="trip-card trip-stack">
       <BookingSummary booking={booking} ride={ride} now={now} />
       {status === "pending" && <p>Held until {displayTime(booking.expiresAt)}. Checkout opens after the captain accepts.</p>}
@@ -66,11 +68,17 @@ const cards = [
 ];
 
 function DemoCard({ card, draggable = false, flipped = false }) {
-  return <div className="demo-card" style={{ "--card-color": card.color }} draggable={draggable}
+  return <div className="demo-card" data-flipped={flipped} style={{ "--card-color": card.color }} draggable={draggable}
     onDragStart={draggable ? (event) => event.dataTransfer.setData("application/x-khedni-demo-card", card.suffix) : undefined}>
-    <strong>{card.name}</strong>
-    {flipped ? <span className="demo-card-stripe" aria-hidden="true" /> : <span aria-hidden="true">▦ )))</span>}
-    <small>{flipped ? "Demo only · no bank details" : `Fictional card · •••• ${card.suffix}`}</small>
+    <div className="demo-card-face demo-card-front" aria-hidden={flipped}>
+      <div className="trip-between"><strong>{card.name}</strong><span className="demo-card-logo" aria-hidden="true">KH</span></div>
+      <span className="demo-card-chip" aria-hidden="true" />
+      <div className="trip-between"><small>•••• {card.suffix}</small><small>DEMO</small></div>
+    </div>
+    <div className="demo-card-face demo-card-back" aria-hidden={!flipped}>
+      <span className="demo-card-stripe" aria-hidden="true" />
+      <strong>{card.name}</strong><small>Fictional card · no bank details</small>
+    </div>
   </div>;
 }
 
@@ -103,7 +111,7 @@ export function Checkout() {
       timer.current = setTimeout(() => complete(method), 500);
     }, 350);
   }
-  return <main className="trip-page"><Link to={`/passenger/bookings/${booking.id}`}>← Booking status</Link><h1>Contactless checkout</h1><p>Simulation with fictional cards and demo funds. No real payment is processed.</p>
+  return <main className="trip-page checkout-page"><Link className="trip-back" to={`/passenger/bookings/${booking.id}`}>← Booking status</Link><div className="trip-heading"><h1>Contactless checkout</h1><Badge tone="info">Simulation</Badge></div><p>Fictional cards and demo funds. No real payment is processed.</p>
     <div className="trip-columns">
       <section className="trip-card checkout-stage"><div className="trip-stack"><h2>Fictional card stack</h2><div className="demo-card-stack"><DemoCard card={cards[card]} draggable={!busy} /></div>
         <div className="trip-actions"><Button onClick={() => setCard((card + cards.length - 1) % cards.length)}>Previous card</Button><Button onClick={() => setCard((card + 1) % cards.length)}>Next card</Button></div>
@@ -111,7 +119,7 @@ export function Checkout() {
         <div className="pos-terminal" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
           event.preventDefault();
           if (event.dataTransfer.getData("application/x-khedni-demo-card") === cards[card].suffix) pay("demo");
-        }}><small>KHEDNI · CORRIDOR POS</small><div className="pos-screen" role="status"><span>{stage}</span><strong>{funds(booking.fare)}</strong></div><span className="pos-nfc" aria-hidden="true">)))</span><Button variant="primary" disabled={busy} onClick={() => pay("demo")}>Tap to pay</Button></div>
+        }} data-busy={busy}><small>KHEDNI · CORRIDOR POS</small><div className="pos-screen" role="status"><span>{stage}</span><strong>{funds(booking.fare)}</strong></div><span className="pos-nfc" aria-hidden="true">)))</span><Button variant="primary" disabled={busy} onClick={() => pay("demo")}>Tap to pay</Button></div>
       </section>
       <section className="trip-card trip-stack"><h2>Ride summary</h2><BookingSummary booking={booking} ride={ride} now={now} /><p>Demo balance {funds(walletBalance(state))}</p>
         {error && <p role="alert" className="trip-error">{error}</p>}
@@ -125,10 +133,10 @@ export function DigitalTicket() {
   const { booking, ride, status } = useCurrentBooking();
   const [copied, setCopied] = useState("");
   if (!ride || status !== "confirmed" || !booking.ticket) return <BookingUnavailable text="A boarding pass is issued after booking confirmation." />;
-  return <main className="trip-page ticket-stage"><Link to={`/passenger/bookings/${booking.id}`}>← Booking</Link><h1>Digital boarding pass</h1>
+  return <main className="trip-page ticket-stage"><Link className="trip-back" to={`/passenger/bookings/${booking.id}`}>← Booking</Link><div className="trip-heading"><h1>Digital boarding pass</h1><StatusBadge status="confirmed">Confirmed</StatusBadge></div>
     <article className="digital-ticket">
       <section><div className="trip-between"><strong>Khedni <span lang="ar">معك</span></strong><span className="trip-mono">{booking.ticket}</span></div>
-        <h2>{ride.from} → {ride.to}</h2><CorridorArt stop={2} /><dl><div><dt>Passenger</dt><dd>{booking.passenger}</dd></div><div><dt>Departure</dt><dd>{displayDate(ride.departure)} · {displayTime(ride.departure)}</dd></div><div><dt>Seat</dt><dd>{booking.fullCar ? "Entire cabin" : Object.keys(booking.selection).join(", ")}</dd></div><div><dt>Payment</dt><dd>{booking.payment === "cash_due" ? "Cash due on ride" : "Simulated paid"}</dd></div></dl>
+        <div className="ticket-route"><RouteLine ride={ride} /><small>North Lebanon corridor</small></div><dl><div><dt>Passenger</dt><dd>{booking.passenger}</dd></div><div><dt>Departure</dt><dd>{displayDate(ride.departure)} · {displayTime(ride.departure)}</dd></div><div><dt>Seat</dt><dd>{booking.fullCar ? "Entire cabin" : Object.keys(booking.selection).join(", ")}</dd></div><div><dt>Payment</dt><dd>{booking.payment === "cash_due" ? "Cash due on ride" : "Simulated paid"}</dd></div></dl>
       </section>
       <aside><small>BOARDING STUB</small><strong className="trip-mono">{booking.ticket}</strong><div className="ticket-bars" aria-hidden="true" /><p>Demo boarding reference</p></aside>
     </article>
@@ -154,9 +162,9 @@ export function Tracking() {
   const [start, end] = [stops[ride.from].location, stops[ride.to].location];
   const fraction = stage / (stages.length - 1);
   const vehicle = start.map((position, index) => position + (end[index] - position) * fraction);
-  return <main className="trip-page"><h1>Live corridor tracking</h1><p>Simulated vehicle position and journey progress.</p>
+  return <main className="trip-page tracking-page"><div className="trip-heading"><h1>Live corridor tracking</h1><Badge tone="info">Simulation</Badge></div><p>Simulated vehicle position and journey progress.</p>
     <div className="trip-columns"><div className="trip-stack"><MapPanel from={ride.from} to={ride.to} vehicle={vehicle} /><section className="trip-card"><h2>Journey stages</h2>
-      <div className="trip-actions">{stages.map((name, index) => <Button key={name} variant={stage === index ? "primary" : "secondary"} aria-pressed={stage === index} onClick={() => dispatch({ type: "simulate_journey", rideId, stage: index })}>{name}</Button>)}</div></section></div>
+      <div className="tracking-steps">{stages.map((name, index) => <Button key={name} variant={stage === index ? "primary" : "secondary"} aria-pressed={stage === index} onClick={() => dispatch({ type: "simulate_journey", rideId, stage: index })}><span aria-hidden="true">0{index + 1}</span>{name}</Button>)}</div></section></div>
       <aside className="trip-card trip-stack"><h2>{ride.captain}</h2><RouteLine ride={ride} /><p>{ride.vehicle} · {stages[stage]}</p><progress max={5} value={stage} aria-label="Simulated journey progress" />
         <div className="trip-between"><small>Demo minutes remaining</small><strong className="trip-mono">{Math.round((1 - fraction) * 34)} min</strong></div>
         <Button onClick={() => {
@@ -174,14 +182,14 @@ export function Wallet() {
   const [filter, setFilter] = useState("All");
   const [notice, setNotice] = useState("");
   const list = [...state.transactions].reverse().filter((item) => filter === "All" || (filter === "Credits") === (item.amount > 0));
-  return <main className="trip-page"><h1>Mobility wallet</h1><p>Fictional cards and a local simulated balance.</p>
-    <div className="trip-columns"><div className="trip-stack"><section className="trip-hero"><div><small>Available demo balance</small><h2 className="trip-mono">{funds(walletBalance(state))}</h2></div><CorridorArt stop={1} /></section>
+  return <main className="trip-page wallet-page"><div className="trip-heading"><h1>Mobility wallet</h1><Badge tone="info">Demo funds</Badge></div>
+    <div className="trip-columns"><div className="trip-stack"><section className="trip-card wallet-balance"><small>Available demo balance</small><h2 className="trip-mono">{funds(walletBalance(state))}</h2><p>Fictional cards and a local simulated balance.</p></section>
       <section className="trip-card trip-stack"><h2>Fictional cards</h2><div className="demo-card-stack"><DemoCard card={cards[selected]} flipped={flipped} /></div>
         <div className="trip-actions">{cards.map((card, index) => <Button key={card.suffix} aria-pressed={selected === index} onClick={() => { setSelected(index); setFlipped(false); }}>{card.name}</Button>)}</div>
         <div className="trip-actions"><Button aria-pressed={flipped} onClick={() => setFlipped(!flipped)}>Flip card</Button><Button onClick={async () => { await dispatch({ type: "wallet_card", card: cards[selected].suffix }); setNotice(`${cards[selected].name} is your default demo card.`); }}>Set as default</Button></div>
       </section>
       <section className="trip-card"><h2>Simulated top-up</h2><div className="trip-actions">{[1000, 2500, 5000].map((amount) => <Button key={amount} onClick={async () => { await dispatch({ type: "topup", id: crypto.randomUUID(), amount }); setNotice(`Added ${funds(amount)} in demo funds.`); }}>+{funds(amount)}</Button>)}</div>{notice && <p role="status">{notice}</p>}</section>
     </div><section className="trip-card"><h2>Corridor ledger</h2><SegmentedControl label="Wallet filter" options={["All", "Credits", "Debits"]} value={filter} onChange={setFilter} />
-      <ul className="trip-timeline">{list.map((item) => <li key={item.id}><strong>{item.label}</strong><span>{displayDate(item.at)} · {item.amount >= 0 ? "+" : "−"}{funds(Math.abs(item.amount))}</span></li>)}</ul>{!list.length && <p>No matching transactions.</p>}</section></div>
+      <ul className="wallet-ledger">{list.map((item) => <li key={item.id}><div><strong>{item.label}</strong><small>{displayDate(item.at)}</small></div><b className="trip-mono" data-credit={item.amount >= 0}>{item.amount >= 0 ? "+" : "−"}{funds(Math.abs(item.amount))}</b></li>)}</ul>{!list.length && <p>No matching transactions.</p>}</section></div>
   </main>;
 }

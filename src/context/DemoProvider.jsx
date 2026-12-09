@@ -43,7 +43,12 @@ export default function DemoProvider({ children }) {
 
   function dispatch(action) {
     return navigator.locks
-      ? navigator.locks.request(demoKey, () => apply(action))
+      ? navigator.locks.request(demoKey, async () => {
+        const result = apply(action);
+        // Let the browser publish the storage write before another tab takes the lock.
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        return result;
+      })
       : Promise.resolve(apply(action));
   }
 
