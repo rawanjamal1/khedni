@@ -1,12 +1,19 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import CorridorArt from "../components/CorridorArt";
+import { useDemo } from "../context/demo";
+import { funds } from "../domain/booking";
+import { displayTime } from "../components/ride/tripFormat";
 import { Button, SegmentedControl } from "../components/ui/Controls";
 import "./PublicV2.css";
 
 export function Landing() {
   const [role, setRole] = useState("Passenger");
   const [reverse, setReverse] = useState(false);
+  const { state, now } = useDemo();
+  const from = reverse ? "Tripoli" : "Danniyeh";
+  const next = state.rides.filter((ride) => ride.from === from && Date.parse(ride.departure) > now)
+    .sort((a, b) => Date.parse(a.departure) - Date.parse(b.departure))[0];
   return <main className="v2-public public-editorial">
     <section className="editorial-copy">
       <SegmentedControl label="Journey perspective" options={["Passenger", "Captain"]} value={role} onChange={setRole} />
@@ -16,6 +23,7 @@ export function Landing() {
         <Link to="/choose-role?role=passenger"><small>Passenger</small> Find a ride <span>↗</span></Link>
         <Link to="/choose-role?role=captain"><small>Captain</small> Become a driver <span>↗</span></Link>
       </div>
+      {next && <p className="route-next"><span>Next departure</span> <strong>{displayTime(next.departure)}</strong> · {funds(next.fare)} per seat</p>}
     </section>
     <section className="editorial-route">
       <CorridorArt captain={role === "Captain"} />

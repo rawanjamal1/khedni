@@ -6,7 +6,7 @@ import { stops } from "../services/demo";
 import { Button, SegmentedControl } from "../components/ui/Controls";
 import Dialog from "../components/ui/Dialog";
 import CorridorArt from "../components/CorridorArt";
-import { Cabin, MapPanel, RideCard, RouteLine } from "../components/ride/TripUI";
+import { Cabin, MapPanel, RideCard, RouteLine, VehicleImage } from "../components/ride/TripUI";
 import { displayDate, displayTime, statusLabels } from "../components/ride/tripFormat";
 
 export function PassengerDashboard() {
@@ -18,13 +18,16 @@ export function PassengerDashboard() {
   const [from, to] = reverse ? ["Tripoli", "Danniyeh"] : ["Danniyeh", "Tripoli"];
   const rides = state.rides.filter((ride) => ride.from === from && ride.status === "published" &&
     Date.parse(ride.departure) > now && (!date || localDate(ride.departure) === date) &&
-    `${ride.captain} ${ride.vehicle}`.toLowerCase().includes(search.trim().toLowerCase()));
+    `${ride.captain} ${ride.vehicle}`.toLowerCase().includes(search.trim().toLowerCase()))
+    .sort((a, b) => Date.parse(a.departure) - Date.parse(b.departure));
   const ticket = state.bookings.find((booking) => bookingStatus(booking, now) === "confirmed" && Date.parse(state.rides.find((ride) => ride.id === booking.rideId)?.departure) > now);
+  const latest = state.bookings.at(-1);
+  const next = rides[0];
   return <main className="trip-page">
     <div className="trip-heading"><div><p lang="ar" dir="rtl">صباح الخير</p><h1>Welcome, {demoName("Passenger").split(" ")[0]}</h1></div><Link to="/passenger/wallet" className="ui-button">Wallet · {funds(walletBalance(state))}</Link></div>
     <div className="trip-columns">
       <div className="trip-stack">
-        <section className="trip-hero"><div><small>North Lebanon corridor</small><h2>{from} to {to}</h2><p>Book a seat with a local captain.</p></div><CorridorArt captain={reverse} /></section>
+        <section className="trip-hero"><div><small>North Lebanon corridor</small><h2>{from} to {to}</h2><p>{next ? `From ${funds(next.fare)} · Next departure ${displayTime(next.departure)}` : "Search departures from a local captain."}</p></div>{next?.vehicleImage ? <VehicleImage className="trip-hero-car" ride={next} /> : <CorridorArt captain={reverse} />}</section>
         <section className="trip-card trip-filters" aria-label="Find a ride">
           <div className="trip-between"><RouteLine ride={{ from, to }} /><Button aria-label="Swap direction" onClick={() => setParams(reverse ? {} : { direction: "reverse" })}>⇄</Button></div>
           <div className="trip-fields"><label>Search rides<input className="ui-input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Captain or vehicle" /></label><label>Date<input className="ui-input" type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label></div>
@@ -34,6 +37,7 @@ export function PassengerDashboard() {
         </section>
       </div>
       <aside className="trip-stack"><MapPanel from={from} to={to} locate />
+        {latest && <section className="trip-card"><h2>Booking update</h2><p role="status">{statusLabels[bookingStatus(latest, now)]}</p><Link to={`/passenger/bookings/${latest.id}`}>Open booking →</Link></section>}
         <section className="trip-card"><h2>Upcoming ticket</h2>{ticket ? <Link to={`/passenger/bookings/${ticket.id}/ticket`}>{ticket.ticket} · Open boarding pass</Link> : <p>Your confirmed ride will appear here.</p>}<Link to="/passenger/bookings">My bookings →</Link></section>
         <Link className="trip-card clean-link" to="/passenger/wallet"><h2>Digital wallet</h2><strong className="trip-mono">{funds(walletBalance(state))}</strong><p>Simulated balance</p></Link>
       </aside>
@@ -57,7 +61,7 @@ export function RideDetail() {
     <Link to="/passenger">← Available rides</Link><h1>{ride.from} → {ride.to}</h1>
     <div className="trip-columns">
       <div className="trip-stack">
-        <section className="trip-hero"><div><small>Captain & vehicle</small><h2>{ride.captain}</h2><p>{ride.vehicle} · {displayTime(ride.departure)}</p></div><CorridorArt stop={0} /></section>
+        <section className="trip-hero"><div><small>Captain & vehicle</small><h2>{ride.captain}</h2><p>{ride.vehicle} · {displayTime(ride.departure)}</p></div>{ride.vehicleImage ? <VehicleImage className="trip-hero-car" ride={ride} /> : <CorridorArt stop={0} />}</section>
         <section className="trip-card"><h2>Route stops</h2><ol className="trip-timeline"><li><strong>{stops[ride.from].pickup}</strong><span>Pickup · {displayTime(ride.departure)}</span></li><li><strong>{stops[ride.to].pickup}</strong><span>Drop-off</span></li></ol></section>
       </div>
       <aside className="trip-stack"><MapPanel from={ride.from} to={ride.to} /><section className="trip-card"><h2>Reserve your seat</h2><p>{available} available · {displayDate(ride.departure)}</p><strong className="trip-mono">{funds(ride.fare)} / seat</strong>

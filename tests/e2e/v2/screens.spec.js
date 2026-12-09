@@ -28,6 +28,8 @@ test.beforeEach(async ({ page }) => {
 
 for (const [route, title] of screens) {
   test(`responsive Stitch screen ${route}`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(route);
     await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
     for (const width of widths) {
@@ -35,6 +37,7 @@ for (const [route, title] of screens) {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `${route} at ${width}px`).toBeLessThanOrEqual(1);
     }
+    expect(errors).toEqual([]);
   });
 }
 

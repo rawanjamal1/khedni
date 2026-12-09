@@ -13,11 +13,17 @@ export function RouteLine({ ride }) {
   return <div className="trip-route"><span>{ride.from}</span><i aria-hidden="true" /><span>{ride.to}</span></div>;
 }
 
+export function VehicleImage({ ride, className = "" }) {
+  const allowed = ["corridor-suv.jpg", "corridor-sedan.jpg"];
+  if (!allowed.includes(ride.vehicleImage)) return null;
+  return <img className={className} src={`/images/${ride.vehicleImage}`} alt={ride.vehicle} width="720" height="538" loading="lazy" />;
+}
+
 export function RideCard({ ride, bookings, now }) {
   const occupied = cabinInventory(ride, bookings, now);
   const available = ride.openSeats.filter((id) => !occupied[id]).length;
   return <article className="trip-card ride-list-card">
-    <div className="ride-person"><span className="trip-avatar" aria-hidden="true">{ride.captain.charAt(0)}</span><div><strong>{ride.captain}</strong><small>{ride.vehicle}</small></div></div>
+    <div className="trip-between"><div className="ride-person"><span className="trip-avatar" aria-hidden="true">{ride.captain.charAt(0)}</span><div><strong>{ride.captain}</strong><small>{ride.vehicle}</small></div></div><VehicleImage className="ride-thumbnail" ride={ride} /></div>
     <RouteLine ride={ride} />
     <div className="trip-between"><span>{displayTime(ride.departure)} · {available} open</span><strong className="trip-mono">{funds(ride.fare)} / seat</strong></div>
     <Link to={`/passenger/rides/${ride.id}`} className="ui-button ui-button--secondary">View ride →</Link>

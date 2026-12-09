@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import ThemeProvider from "./context/ThemeProvider";
 import DemoProvider from "./context/DemoProvider";
@@ -37,7 +37,6 @@ function App() {
   return (
     <ThemeProvider>
       <DemoProvider>
-      <Suspense fallback={<p className="trip-page" role="status">Loading Khedni…</p>}>
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Landing />} />
@@ -71,7 +70,6 @@ function App() {
           <Route path="support" element={<Support />} />
         </Route>
       </Routes>
-      </Suspense>
       </DemoProvider>
     </ThemeProvider>
   );

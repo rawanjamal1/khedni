@@ -180,6 +180,11 @@ for (const [label, profile] of [
         document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(1);
+      if (label === 'iPhone 16 Pro Max') {
+        await schedule.tap();
+        await expect(page.locator('#mobile-departure')).toBeVisible();
+        await expect(page.locator('.passenger-desktop-calendar')).toBeHidden();
+      }
     } finally {
       await context.close();
     }

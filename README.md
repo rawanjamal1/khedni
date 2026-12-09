@@ -1,132 +1,44 @@
-# Khedni معك 🚕
+# Khedni معك
 
-### A Smart Shared Transportation Platform
+**CSCI426 — Advanced Web Development · Rawan Jamal**
 
-**CSCI426 – Advanced Web Development**
+Khedni is a shared-ride demo for the Danniyeh–Tripoli corridor. The Passenger and Captain workspaces use the same browser-local ride and booking records.
 
-## Project Overview
+## Run the V2 demo
 
-Khedni معك is a web application designed to improve shared transportation between Danniyeh and Tripoli, Lebanon.
-
-The platform aims to connect passengers with drivers and make ride scheduling easier, more organized, and more accessible.
-
-This project is developed as part of the CSCI426 Advanced Web Development course.
-
-## Features
-
-- Modern, interactive user interface
-- Passenger and driver role selection
-- Interactive map using React Leaflet and OpenStreetMap
-- Current location detection using the browser Geolocation API
-- Travel direction selection between Danniyeh and Tripoli
-- Ride scheduling with date and time selection
-- Seat quantity selection (1–5 seats)
-- Full-car booking option
-- Ride request review before submission
-- Navigation between multiple pages
-- Theme customization
-
-## Technologies Used
-
-- React.js
-- JavaScript (JSX)
-- HTML5 and CSS3
-- Vite
-- React Router
-- React Leaflet
-- OpenStreetMap
-- React DatePicker
-- Git and GitHub
-- Netlify
-
-## Project Structure
-
-```text
-khedni/
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── data/
-│   ├── pages/
-│   ├── styles/
-│   ├── App.jsx
-│   └── main.jsx
-├── package.json
-├── README.md
-└── vite.config.js
+```powershell
+npm.cmd ci
+npm.cmd run dev
 ```
 
-## How to Run the Project
+1. Start at `/` and choose a role at `/choose-role`. A display name is sufficient for demo entry.
+2. In the Captain workspace, publish a future ride from `/driver/rides/new`.
+3. In the Passenger workspace, find it at `/passenger`, select seats, and submit a booking request.
+4. Open `/driver/requests` to accept or reject it. After acceptance, return to `/passenger/bookings` to simulate a contactless tap or confirm cash due on ride.
+5. Open the boarding pass and simulated ride tracking from the confirmed booking. The same booking is visible in the captain manifest and earnings ledger.
 
-1. Clone the repository:
+`/passenger/wallet` contains fictional funds and cards. `/passenger/settings` and `/driver/settings` hold local preferences. `/contact` contains the local support form and FAQ. `/about` has the corridor story. The original standalone booking preview remains available at `/passenger/preview`.
 
-```bash
-git clone https://github.com/rawanjamal1/khedni.git
+## Verify
+
+```powershell
+npm.cmd run lint
+npm.cmd run test:unit
+npm.cmd run build
+$env:KHEDNI_TEST_PREVIEW = '1'
+npm.cmd run test:v2
 ```
 
-2. Navigate to the project folder:
+Playwright targets the installed Chrome and Edge channels. Set `KHEDNI_EXTENDED_BROWSERS=1` to include installed Playwright Firefox and WebKit. The V2 suite exercises the connected workflows and responsive layouts. The unchanged V1 regression tests belong to the archived behavior at commit `6d120da`, where `npm.cmd run test:v1` runs against the V1 routes. The V2 landing, About, role entry, ride discovery, booking, captain, and support routes intentionally replace those historical screens.
 
-```bash
-cd khedni
-```
+## Demo architecture
 
-3. Install dependencies:
+- `src/domain/booking.js` validates availability, combined seat selection, full-car eligibility, expiry, and payment transitions.
+- `src/services/demo.js` applies ride, booking, wallet, journey, and support operations. `DemoProvider` persists them locally and serializes writes across tabs when browser Web Locks are available.
+- Workspace routes share the context and UI components. Leaflet and the original DatePicker preview are loaded separately from the landing package. Map tiles retain OpenStreetMap attribution.
 
-```bash
-npm install
-```
+The hold windows default to ten minutes before a captain decision and five minutes after acceptance, capped by departure. Cash bookings remain cash due. A simulated digital cancellation before departure credits the demo wallet. Profiles, captain actions, tracking, payments, and support are local simulations.
 
-4. Start the development server:
+## Future backend boundary
 
-```bash
-npm run dev
-```
-
-5. Open the local URL displayed in the terminal.
-
-## Live Demo
-
-[View Khedni on Netlify](https://joyful-smakager-49c7de.netlify.app/)
-
-## GitHub Repository
-
-https://github.com/rawanjamal1/khedni
-
-## Development Status
-
-**Phase 1 – Frontend Development**
-
-The current version demonstrates the application's user interface and passenger booking flow.
-
-Booking confirmation is currently a frontend preview. Real driver assignment, database storage, authentication, and backend functionality are planned for future development.
-
-## Future Improvements
-
-- Backend development using Node.js
-- Database integration
-- User authentication
-- Driver dashboard and ride management
-- Passenger–driver matching
-- Booking management and cancellation rules
-- Real-time ride status updates
-
-## Author
-
-Rawan Jamal
-
-CSCI426 – Advanced Web Development
-
-## Project Screenshots
-
-### Home Page
-
-![Khedni Home Page](public/screenshots/home.png)
-
-### Rides Page
-
-![Khedni Rides Page](public/screenshots/rides.png)
-
-### Passenger Booking
-
-![Passenger Booking Review](public/screenshots/passenger.png)
+A backend adapter can keep the existing service operations and replace local persistence with an authenticated API. Publishing and captain decisions would require ride ownership. Booking and payment would require booking ownership and idempotency keys. A server transaction would validate the current seat inventory, enforce hold deadlines, and reserve or release seats atomically. A relational store is one option for those constraints. A managed backend could reduce deployment work with equivalent transactional and authorization guarantees. No backend or provider has been selected.

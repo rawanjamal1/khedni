@@ -53,6 +53,9 @@ test("publish → request → acceptance → declined tap → payment → ticket
   await expect(page.getByText("Simulated fare")).toBeVisible();
   await page.goto("/driver/earnings");
   await expect(page.getByText("Maya Khoury", { exact: false })).toBeVisible();
+  await page.goto("/driver");
+  await page.getByLabel("Manifest departure").selectOption(rideId);
+  await expect(page.getByText("Maya Khoury · F1 · Simulated paid")).toBeVisible();
 });
 
 test("rejection releases seats, a cash ticket says cash due, and cancellation invalidates the ticket", async ({ page }) => {
@@ -65,6 +68,7 @@ test("rejection releases seats, a cash ticket says cash due, and cancellation in
   const booking = await requestSeat(page, "corridor-1");
   await page.goto("/driver/requests");
   await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await expect(page.getByText(/Request accepted/)).toBeVisible();
   await page.goto(`${booking}/checkout`);
   await page.getByRole("button", { name: /Pay cash on ride instead/ }).click();
   await page.getByRole("button", { name: "Confirm cash due on ride" }).click();

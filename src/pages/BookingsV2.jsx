@@ -65,17 +65,19 @@ const cards = [
   { name: "Tripoli Gold", suffix: "7712", color: "#76511a" },
 ];
 
-function DemoCard({ card, onTap, active = false }) {
-  const content = <><strong>{card.name}</strong><span aria-hidden="true">▦ )))</span><small>Fictional card · •••• {card.suffix}</small></>;
-  const style = { "--card-color": card.color };
-  return onTap ? <button type="button" className="demo-card" style={style} aria-pressed={active} onClick={onTap}>{content}</button>
-    : <div className="demo-card" style={style}>{content}</div>;
+function DemoCard({ card, draggable = false, flipped = false }) {
+  return <div className="demo-card" style={{ "--card-color": card.color }} draggable={draggable}
+    onDragStart={draggable ? (event) => event.dataTransfer.setData("application/x-khedni-demo-card", card.suffix) : undefined}>
+    <strong>{card.name}</strong>
+    {flipped ? <span className="demo-card-stripe" aria-hidden="true" /> : <span aria-hidden="true">▦ )))</span>}
+    <small>{flipped ? "Demo only · no bank details" : `Fictional card · •••• ${card.suffix}`}</small>
+  </div>;
 }
 
 export function Checkout() {
   const { booking, ride, state, now, dispatch, status } = useCurrentBooking();
   const navigate = useNavigate();
-  const [card, setCard] = useState(0);
+  const [card, setCard] = useState(() => Math.max(0, cards.findIndex((item) => item.suffix === state.walletCard)));
   const [stage, setStage] = useState("Ready to tap");
   const [error, setError] = useState("");
   const [fail, setFail] = useState(false);
@@ -103,10 +105,13 @@ export function Checkout() {
   }
   return <main className="trip-page"><Link to={`/passenger/bookings/${booking.id}`}>← Booking status</Link><h1>Contactless checkout</h1><p>Simulation with fictional cards and demo funds. No real payment is processed.</p>
     <div className="trip-columns">
-      <section className="trip-card checkout-stage"><div className="trip-stack"><h2>Fictional card stack</h2><DemoCard card={cards[card]} />
+      <section className="trip-card checkout-stage"><div className="trip-stack"><h2>Fictional card stack</h2><div className="demo-card-stack"><DemoCard card={cards[card]} draggable={!busy} /></div>
         <div className="trip-actions"><Button onClick={() => setCard((card + cards.length - 1) % cards.length)}>Previous card</Button><Button onClick={() => setCard((card + 1) % cards.length)}>Next card</Button></div>
         <label><input type="checkbox" checked={fail} onChange={(event) => setFail(event.target.checked)} /> Simulate a declined tap</label></div>
-        <div className="pos-terminal"><small>KHEDNI · CORRIDOR POS</small><div className="pos-screen" role="status"><span>{stage}</span><strong>{funds(booking.fare)}</strong></div><span className="pos-nfc" aria-hidden="true">)))</span><Button variant="primary" disabled={busy} onClick={() => pay("demo")}>Tap to pay</Button></div>
+        <div className="pos-terminal" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
+          event.preventDefault();
+          if (event.dataTransfer.getData("application/x-khedni-demo-card") === cards[card].suffix) pay("demo");
+        }}><small>KHEDNI · CORRIDOR POS</small><div className="pos-screen" role="status"><span>{stage}</span><strong>{funds(booking.fare)}</strong></div><span className="pos-nfc" aria-hidden="true">)))</span><Button variant="primary" disabled={busy} onClick={() => pay("demo")}>Tap to pay</Button></div>
       </section>
       <section className="trip-card trip-stack"><h2>Ride summary</h2><BookingSummary booking={booking} ride={ride} now={now} /><p>Demo balance {funds(walletBalance(state))}</p>
         {error && <p role="alert" className="trip-error">{error}</p>}
@@ -135,36 +140,46 @@ export function DigitalTicket() {
 const stages = ["On way", "Arriving", "At pickup", "In transit", "Near destination", "Completed"];
 
 export function Tracking() {
-  const { booking, ride, status } = useCurrentBooking();
-  const [stage, setStage] = useState(0);
+  const { booking, ride, status, state, dispatch } = useCurrentBooking();
   const [playing, setPlaying] = useState(false);
+  const rideId = ride?.id;
+  const stage = state.journeys?.[rideId] ?? 0;
+  const completed = stage === stages.length - 1;
   useEffect(() => {
-    if (!playing) return;
-    const timer = setInterval(() => setStage((index) => Math.min(index + 1, stages.length - 1)), 3500);
-    return () => clearInterval(timer);
-  }, [playing]);
+    if (!playing || completed || status !== "confirmed") return;
+    const timer = setTimeout(() => dispatch({ type: "simulate_journey", rideId, stage: stage + 1 }), 3500);
+    return () => clearTimeout(timer);
+  }, [playing, completed, status, dispatch, stage, rideId]);
   if (!ride || status !== "confirmed") return <BookingUnavailable text="Tracking opens when the ride is confirmed." />;
   const [start, end] = [stops[ride.from].location, stops[ride.to].location];
   const fraction = stage / (stages.length - 1);
   const vehicle = start.map((position, index) => position + (end[index] - position) * fraction);
   return <main className="trip-page"><h1>Live corridor tracking</h1><p>Simulated vehicle position and journey progress.</p>
     <div className="trip-columns"><div className="trip-stack"><MapPanel from={ride.from} to={ride.to} vehicle={vehicle} /><section className="trip-card"><h2>Journey stages</h2>
-      <div className="trip-actions">{stages.map((name, index) => <Button key={name} variant={stage === index ? "primary" : "secondary"} aria-pressed={stage === index} onClick={() => setStage(index)}>{name}</Button>)}</div></section></div>
+      <div className="trip-actions">{stages.map((name, index) => <Button key={name} variant={stage === index ? "primary" : "secondary"} aria-pressed={stage === index} onClick={() => dispatch({ type: "simulate_journey", rideId, stage: index })}>{name}</Button>)}</div></section></div>
       <aside className="trip-card trip-stack"><h2>{ride.captain}</h2><RouteLine ride={ride} /><p>{ride.vehicle} · {stages[stage]}</p><progress max={5} value={stage} aria-label="Simulated journey progress" />
-        <Button onClick={() => { if (stage === stages.length - 1) setStage(0); setPlaying(!playing); }}>{playing ? "Pause simulation" : "Play simulation"}</Button><Link to={`/passenger/bookings/${booking.id}/ticket`}>Open boarding pass</Link>
+        <div className="trip-between"><small>Demo minutes remaining</small><strong className="trip-mono">{Math.round((1 - fraction) * 34)} min</strong></div>
+        <Button onClick={() => {
+          if (completed) { dispatch({ type: "simulate_journey", rideId, stage: 0 }); setPlaying(true); }
+          else setPlaying(!playing);
+        }}>{completed ? "Replay simulation" : playing ? "Pause simulation" : "Play simulation"}</Button><Link to={`/passenger/bookings/${booking.id}/ticket`}>Open boarding pass</Link>
       </aside></div>
   </main>;
 }
 
 export function Wallet() {
   const { state, dispatch } = useDemo();
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useState(() => Math.max(0, cards.findIndex((item) => item.suffix === state.walletCard)));
+  const [flipped, setFlipped] = useState(false);
   const [filter, setFilter] = useState("All");
   const [notice, setNotice] = useState("");
   const list = [...state.transactions].reverse().filter((item) => filter === "All" || (filter === "Credits") === (item.amount > 0));
   return <main className="trip-page"><h1>Mobility wallet</h1><p>Fictional cards and a local simulated balance.</p>
     <div className="trip-columns"><div className="trip-stack"><section className="trip-hero"><div><small>Available demo balance</small><h2 className="trip-mono">{funds(walletBalance(state))}</h2></div><CorridorArt stop={1} /></section>
-      <section className="trip-card trip-stack"><h2>Fictional cards</h2><DemoCard card={cards[selected]} /><div className="trip-actions">{cards.map((card, index) => <Button key={card.suffix} aria-pressed={selected === index} onClick={() => setSelected(index)}>{card.name}</Button>)}</div></section>
+      <section className="trip-card trip-stack"><h2>Fictional cards</h2><div className="demo-card-stack"><DemoCard card={cards[selected]} flipped={flipped} /></div>
+        <div className="trip-actions">{cards.map((card, index) => <Button key={card.suffix} aria-pressed={selected === index} onClick={() => { setSelected(index); setFlipped(false); }}>{card.name}</Button>)}</div>
+        <div className="trip-actions"><Button aria-pressed={flipped} onClick={() => setFlipped(!flipped)}>Flip card</Button><Button onClick={async () => { await dispatch({ type: "wallet_card", card: cards[selected].suffix }); setNotice(`${cards[selected].name} is your default demo card.`); }}>Set as default</Button></div>
+      </section>
       <section className="trip-card"><h2>Simulated top-up</h2><div className="trip-actions">{[1000, 2500, 5000].map((amount) => <Button key={amount} onClick={async () => { await dispatch({ type: "topup", id: crypto.randomUUID(), amount }); setNotice(`Added ${funds(amount)} in demo funds.`); }}>+{funds(amount)}</Button>)}</div>{notice && <p role="status">{notice}</p>}</section>
     </div><section className="trip-card"><h2>Corridor ledger</h2><SegmentedControl label="Wallet filter" options={["All", "Credits", "Debits"]} value={filter} onChange={setFilter} />
       <ul className="trip-timeline">{list.map((item) => <li key={item.id}><strong>{item.label}</strong><span>{displayDate(item.at)} · {item.amount >= 0 ? "+" : "−"}{funds(Math.abs(item.amount))}</span></li>)}</ul>{!list.length && <p>No matching transactions.</p>}</section></div>

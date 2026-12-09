@@ -7,16 +7,21 @@ export const stops = {
 };
 
 export function initialDemo(now = Date.now()) {
-  const entries = [["Rami Haddad", "Hyundai Tucson", "Danniyeh", 450], ["Nour Mansour", "Corolla Hybrid", "Tripoli", 400], ["Karim El-Ali", "Kia K5", "Danniyeh", 500]];
+  const entries = [
+    ["Rami Haddad", "Toyota RAV4", "Danniyeh", 450, "corridor-suv.jpg"],
+    ["Nour Mansour", "Corolla Hybrid", "Tripoli", 400],
+    ["Karim El-Ali", "Mercedes sedan", "Danniyeh", 500, "corridor-sedan.jpg"],
+  ];
   return {
-    rides: entries.map(([captain, vehicle, from, fare], index) => ({
+    rides: entries.map(([captain, vehicle, from, fare, vehicleImage], index) => ({
       id: `corridor-${index + 1}`, captain, vehicle, from, to: from === "Tripoli" ? "Danniyeh" : "Tripoli",
-      fare, departure: new Date(now + (index + 2) * 3600_000).toISOString(), openSeats: [...seats], status: "published",
+      fare, vehicleImage, departure: new Date(now + (index + 2) * 3600_000).toISOString(), openSeats: [...seats], status: "published",
     })),
     bookings: [],
     transactions: [{ id: "demo-opening", at: now, amount: 4250, label: "Demo starting balance" }],
     support: [],
     profile: {},
+    journeys: {},
   };
 }
 
@@ -38,6 +43,18 @@ export function applyDemoAction(state, action, now = Date.now()) {
     return { state: { ...state, transactions: [...state.transactions, { id: action.id, at: now, amount: action.amount, label: "Simulated top-up" }] } };
   }
   if (action.type === "support") return { state: { ...state, support: [...state.support, { ...action.ticket, at: now, status: "Submitted" }] } };
+  if (action.type === "support_advance") {
+    const replyStates = ["Submitted", "Under review", "Resolved"];
+    return { state: { ...state, support: state.support.map((item) => item.id === action.id
+      ? { ...item, status: replyStates[Math.min(replyStates.indexOf(item.status) + 1, 2)] } : item) } };
+  }
   if (action.type === "profile") return { state: { ...state, profile: { ...state.profile, ...action.profile } } };
+  if (action.type === "wallet_card" && ["4821", "9034", "7712"].includes(action.card)) {
+    return { state: { ...state, walletCard: action.card } };
+  }
+  if (action.type === "simulate_journey" && Number.isInteger(action.stage) && action.stage >= 0 && action.stage <= 5 &&
+      state.bookings.some((item) => item.rideId === action.rideId && item.status === "confirmed")) {
+    return { state: { ...state, journeys: { ...state.journeys, [action.rideId]: action.stage } } };
+  }
   return { state, error: "This action is unavailable." };
 }

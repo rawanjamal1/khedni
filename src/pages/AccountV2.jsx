@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useDemo, demoName } from "../context/demo";
 import { appearanceModes, accents, useTheme } from "../context/theme";
 import { Button, SegmentedControl } from "../components/ui/Controls";
@@ -41,6 +41,7 @@ const faq = [
 ];
 
 export function Support() {
+  const captainSupport = useLocation().pathname === "/driver/support";
   const { state, dispatch } = useDemo();
   const [topic, setTopic] = useState("General");
   const [method, setMethod] = useState("Email");
@@ -54,7 +55,8 @@ export function Support() {
     const message = String(data.get("message")).trim();
     const subject = String(data.get("subject")).trim();
     const reply = String(data.get("reply")).trim();
-    if (!name || !message || !subject || (method === "WhatsApp" && !/^\+?[\d\s()-]{8,18}$/.test(reply))) {
+    const phone = reply.replace(/[\s()-]/g, "");
+    if (!name || !message || !subject || (method === "WhatsApp" && !/^\+?\d{8,15}$/.test(phone))) {
       setNotice("Provide a name, subject, message, and a valid reply contact."); return;
     }
     const ticket = { id: `SUP-${crypto.randomUUID().slice(0, 6).toUpperCase()}`, topic, name, subject, message, bookingId: data.get("booking") };
@@ -70,7 +72,7 @@ export function Support() {
         <label>Subject<input className="ui-input" name="subject" required maxLength={80} /></label><label>Your message<textarea className="ui-input" name="message" required rows={4} maxLength={400} /></label>
         <Button type="submit" variant="primary">Submit support request</Button>{notice && <p role="status">{notice}</p>}</form>
     </section><aside className="trip-stack">
-      <section className="trip-card"><h2>Ticket status road</h2><CorridorArt stop={state.support.length ? 1 : 0} />{state.support.length ? <ol className="trip-timeline">{[...state.support].reverse().map((item) => <li key={item.id}><strong>{item.id} · {item.subject}</strong><span>{item.status} · {item.topic}</span></li>)}</ol> : <p>No support requests in this browser.</p>}</section>
+      <section className="trip-card"><h2>Ticket status road</h2><CorridorArt stop={state.support.at(-1)?.status === "Resolved" ? 3 : state.support.at(-1)?.status === "Under review" ? 2 : state.support.length ? 1 : 0} />{state.support.length ? <ol className="trip-timeline">{[...state.support].reverse().map((item) => <li key={item.id}><strong>{item.id} · {item.subject}</strong><span>{item.status} · {item.topic}</span>{captainSupport && item.status !== "Resolved" && <Button onClick={() => dispatch({ type: "support_advance", id: item.id })}>{item.status === "Submitted" ? "Start demo review" : "Resolve demo ticket"}</Button>}</li>)}</ol> : <p>No support requests in this browser.</p>}</section>
       <section className="trip-card trip-stack"><h2>Corridor FAQ</h2><input className="ui-input" aria-label="Search FAQ" value={query} onChange={(event) => setQuery(event.target.value)} />{faq.filter((item) => item.join(" ").toLowerCase().includes(query.trim().toLowerCase())).map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</section>
     </aside></div>
   </main>;

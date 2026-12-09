@@ -9,6 +9,8 @@
 .corridor-marker { transition:transform var(--motion-enter) var(--ease-enter); }
 .route-preview,.story-stops { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); padding:var(--space-4); color:var(--text); background:var(--panel); }
 .route-preview span { margin-inline-end:auto; font-family:var(--font-mono); }
+.public-editorial .route-next { display:flex; gap:var(--space-2); flex-wrap:wrap; padding:var(--space-3) var(--space-4); background:var(--panel); color:var(--muted); border-top:var(--stroke); }
+.route-next strong { color:var(--text); font-family:var(--font-mono); }
 .editorial-entries { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-3); }
 .editorial-entries a { display:grid; gap:var(--space-1); align-content:start; background:var(--accent-color); color:var(--midnight); padding:var(--space-4); text-decoration:none; font:800 1.1rem/1.2 var(--font-heading); border-radius:var(--radius-card); transition:transform var(--motion-state); }
 .editorial-entries a:nth-child(2) { background:var(--gold); }

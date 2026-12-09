@@ -795,7 +795,7 @@
     display: none;
 }
 
-@media (max-width: 650px) {
+@media (max-width: 650px), (orientation: landscape) and (max-height: 550px) and (pointer: coarse) {
     .passenger-desktop-calendar {
         display: none;
     }
@@ -833,7 +833,7 @@
 
 /* iPhone Safari Date & Time Input Fix */
 
-@media (max-width: 650px) {
+@media (max-width: 650px), (orientation: landscape) and (max-height: 550px) and (pointer: coarse) {
     .passenger-mobile-datetime input {
         display: block;
         width: 100%;

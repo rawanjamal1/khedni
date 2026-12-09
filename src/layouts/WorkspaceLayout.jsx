@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import BrandLogo from "../components/navigation/BrandLogo";
 import { DashboardSidebar, MobileNavigation } from "../components/navigation/Navigation";
@@ -59,7 +59,7 @@ export default function WorkspaceLayout({ role }) {
             <MobileNavigation key={pathname} items={items} />
           </div>
         </header>
-        <div className="workspace-page"><Outlet /></div>
+        <div className="workspace-page"><Suspense fallback={<p className="trip-page" role="status">Loading workspace…</p>}><Outlet /></Suspense></div>
       </div>
       {profileOpen && (
         <Dialog title="Workspace profile" returnFocus={profileTrigger} onClose={() => setProfileOpen(false)}>
