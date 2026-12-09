@@ -2,11 +2,11 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { appearanceQuery, readAppearance, ThemeContext } from "./theme";
 
 export default function ThemeProvider({ children }) {
-  const [appearance, setAppearance] = useState(readAppearance);
+  const [mode, setMode] = useState(readAppearance);
   const [systemLight, setSystemLight] = useState(() => matchMedia(appearanceQuery).matches);
-  const resolvedTheme = appearance.mode === "System"
+  const resolvedTheme = mode === "System"
     ? (systemLight ? "light" : "dark")
-    : appearance.mode.toLowerCase();
+    : mode.toLowerCase();
 
   useEffect(() => {
     const preference = matchMedia(appearanceQuery);
@@ -17,13 +17,12 @@ export default function ThemeProvider({ children }) {
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;
-    document.documentElement.style.setProperty("--accent-color", appearance.accent);
-  }, [appearance.accent, resolvedTheme]);
+  }, [resolvedTheme]);
 
-  function updateAppearance(key, value) {
-    setAppearance((current) => current[key] === value ? current : { ...current, [key]: value });
+  function updateMode(value) {
+    setMode(value);
     try {
-      localStorage.setItem(key === "mode" ? "khedni-theme" : "khedni-accent", value);
+      localStorage.setItem("khedni-theme", value);
     } catch {
       // Preferences still apply during the current visit.
     }
@@ -31,8 +30,8 @@ export default function ThemeProvider({ children }) {
 
   useEffect(() => {
     const sync = (event) => {
-      if (event.key === null || ["khedni-theme", "khedni-accent"].includes(event.key)) {
-        setAppearance(readAppearance());
+      if (event.key === null || event.key === "khedni-theme") {
+        setMode(readAppearance());
       }
     };
     window.addEventListener("storage", sync);
@@ -40,11 +39,7 @@ export default function ThemeProvider({ children }) {
   }, []);
 
   return (
-    <ThemeContext.Provider value={{
-      ...appearance,
-      setMode: (value) => updateAppearance("mode", value),
-      setAccent: (value) => updateAppearance("accent", value),
-    }}>
+    <ThemeContext.Provider value={{ mode, setMode: updateMode }}>
       {children}
     </ThemeContext.Provider>
   );

@@ -8,12 +8,8 @@
     <script>
       try {
         const mode = localStorage.getItem("khedni-theme");
-        const accent = localStorage.getItem("khedni-accent");
         const light = mode === "Light" || (mode === "System" && matchMedia("(prefers-color-scheme: light)").matches);
         document.documentElement.dataset.theme = light ? "light" : "dark";
-        if (/^#[0-9a-f]{6}$/i.test(accent ?? "")) {
-          document.documentElement.style.setProperty("--accent-color", accent);
-        }
       } catch {
         // CSS supplies the default colors when preferences are unavailable.
       }

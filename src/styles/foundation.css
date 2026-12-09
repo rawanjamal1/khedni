@@ -18,8 +18,8 @@
 }
 .rides-price strong, .floating-card-bottom > strong { font-family: var(--font-mono); }
 
-:where(.public-header, .workspace, .ui-dialog, .driver-preview)
-  :where(button, a, input, select):focus-visible {
+:where(.public-header, .workspace, .ui-dialog, .v2-public, .trip-page)
+  :where(button, a, input, select, textarea, summary):focus-visible {
   outline: var(--focus-ring);
   outline-offset: 3px;
 }
@@ -48,15 +48,17 @@
 }
 
 .ui-button--icon { inline-size: var(--tap-size); padding: 0; font-size: 1.15rem; flex: none; }
-.ui-button--swatch {
-  inline-size: var(--tap-size);
-  padding: 0;
-  background: var(--swatch);
-  color: var(--midnight);
-  border: 2px solid transparent;
-  font-size: 1.1rem;
+.ui-icon {
+  width:1.15rem;
+  height:1.15rem;
+  display:inline-block;
+  vertical-align:middle;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.65;
+  stroke-linecap:round;
+  stroke-linejoin:round;
 }
-.ui-button--swatch[aria-pressed="true"] { border-color: var(--midnight); box-shadow: 0 0 0 2px var(--text); }
 .ui-button--segment { flex: 1; background: transparent; border-color: transparent; }
 .ui-button--segment[aria-pressed="true"] { background: var(--accent-color); color: var(--on-accent); }
 .ui-button:active { transform: scale(.97); }
@@ -109,6 +111,7 @@
 .ui-badge--success { background: var(--success-bg); color: var(--success-text); }
 .ui-badge--warning { background: var(--warning-bg); color: var(--warning-text); }
 .ui-badge--error { background: var(--error-bg); color: var(--error-text); }
+.ui-badge--info { background: var(--info-bg); color: var(--info-text); }
 .ui-page-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); justify-content: space-between; }
 .ui-page-header h1 { margin: 0; font: 800 var(--display-size)/1.15 var(--font-heading); letter-spacing: -.04em; }
 .ui-empty h2, .ui-dialog h2 { margin: 0; font: 800 var(--heading-size)/1.15 var(--font-heading); }
@@ -138,17 +141,6 @@
   gap: var(--space-3);
   margin-block-end: var(--space-4);
 }
-.theme-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  min-inline-size: 0;
-  margin: var(--space-4) 0 0;
-  padding: var(--space-2) 0;
-  border: 0;
-}
-.theme-swatches legend, .theme-current { color: var(--muted); font: 700 var(--label-size)/1.4 var(--font-heading); }
-.theme-current { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block-start: var(--space-3); }
 
 .nav-brand {
   display: inline-flex;

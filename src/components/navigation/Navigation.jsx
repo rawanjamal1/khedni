@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { IconButton } from "../ui/Controls";
+import Icon from "../ui/Icon";
 import ThemeSwitcher from "./ThemeSwitcher";
 import BrandLogo from "./BrandLogo";
 
@@ -14,7 +15,7 @@ const publicLinks = [
 function NavLinks({ items, onNavigate }) {
   return items.map(({ to, label, mark }) => (
     <NavLink key={to} to={to} end onClick={onNavigate} aria-label={label}>
-      {mark && <span className="nav-mark" aria-hidden="true">{mark}</span>}
+      {mark && <span className="nav-mark"><Icon name={mark} /></span>}
       <span className="nav-label">{label}</span>
     </NavLink>
   ));
@@ -49,7 +50,7 @@ export function MobileNavigation({ items, publicMenu = false }) {
         aria-expanded={open} onClick={(event) => {
           openedWithKeyboard.current = event.detail === 0;
           setOpen(!open);
-        }}>{open ? "×" : "☰"}</IconButton>
+        }}><Icon name={open ? "close" : "menu"} /></IconButton>
       <nav ref={panel} id={panelId} aria-label="Mobile navigation" className="nav-mobile-panel" hidden={!open}>
         <NavLinks items={items} onNavigate={() => setOpen(false)} />
         {publicMenu && (

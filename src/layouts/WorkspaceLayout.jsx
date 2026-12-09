@@ -4,33 +4,34 @@ import BrandLogo from "../components/navigation/BrandLogo";
 import { DashboardSidebar, MobileNavigation } from "../components/navigation/Navigation";
 import ThemeSwitcher from "../components/navigation/ThemeSwitcher";
 import { IconButton } from "../components/ui/Controls";
+import Icon from "../components/ui/Icon";
 import Dialog from "../components/ui/Dialog";
 import { Badge } from "../components/ui/Surfaces";
 
-const home = { to: "/", label: "Home", mark: "⌂" };
+const home = { to: "/", label: "Home", mark: "home" };
 
 const workspaces = {
   passenger: {
     title: "Passenger",
     items: [
-      { to: "/passenger", label: "Passenger", mark: "◎" },
-      { to: "/passenger/bookings", label: "My bookings", mark: "↝" },
-      { to: "/passenger/wallet", label: "Wallet", mark: "◇" },
-      { to: "/passenger/settings", label: "Settings", mark: "⚙" },
-      { to: "/passenger/support", label: "Support", mark: "✉" },
+      { to: "/passenger", label: "Passenger", mark: "route" },
+      { to: "/passenger/bookings", label: "My bookings", mark: "ticket" },
+      { to: "/passenger/wallet", label: "Wallet", mark: "wallet" },
+      { to: "/passenger/settings", label: "Settings", mark: "settings" },
+      { to: "/passenger/support", label: "Support", mark: "support" },
       home,
     ],
   },
   captain: {
     title: "Captain Hub",
     items: [
-      { to: "/driver", label: "Captain Hub", mark: "◎" },
-      { to: "/passenger", label: "Passenger view", mark: "↝" },
-      { to: "/driver/rides/new", label: "Publish ride", mark: "+" },
-      { to: "/driver/requests", label: "Booking requests", mark: "▤" },
-      { to: "/driver/earnings", label: "Earnings", mark: "$" },
-      { to: "/driver/settings", label: "Settings", mark: "⚙" },
-      { to: "/driver/support", label: "Support", mark: "✉" },
+      { to: "/driver", label: "Captain Hub", mark: "route" },
+      { to: "/passenger", label: "Passenger view", mark: "ticket" },
+      { to: "/driver/rides/new", label: "Publish ride", mark: "add" },
+      { to: "/driver/requests", label: "Booking requests", mark: "requests" },
+      { to: "/driver/earnings", label: "Earnings", mark: "earnings" },
+      { to: "/driver/settings", label: "Settings", mark: "settings" },
+      { to: "/driver/support", label: "Support", mark: "support" },
       home,
     ],
   },
@@ -55,7 +56,7 @@ export default function WorkspaceLayout({ role }) {
           </div>
           <div className="workspace-actions">
             <ThemeSwitcher />
-            <IconButton ref={profileTrigger} label="Workspace profile" aria-haspopup="dialog" onClick={() => setProfileOpen(true)}>◎</IconButton>
+            <IconButton ref={profileTrigger} label="Workspace profile" aria-haspopup="dialog" onClick={() => setProfileOpen(true)}><Icon name="profile" /></IconButton>
             <MobileNavigation key={pathname} items={items} />
           </div>
         </header>

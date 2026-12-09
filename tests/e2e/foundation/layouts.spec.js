@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openAppearance(page) {
   const navigation = page.getByRole('button', { name: 'Toggle navigation menu' });
-  const trigger = page.getByRole('button', { name: 'Customize website colors' });
+  const trigger = page.getByRole('button', { name: 'Appearance settings' });
   if (!(await trigger.isVisible()) && await navigation.isVisible()) await navigation.click();
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: 'Appearance' });
@@ -41,38 +41,38 @@ test('shared routes link only to available features and workspace rail collapses
   await expect(captainNav.getByRole('link', { name: 'Passenger view' })).toHaveAttribute('href', '/passenger');
 });
 
-test('migrates V1 accent, follows System, and keeps mobile and desktop appearance in sync', async ({ page }) => {
+test('ignores a saved custom accent and keeps appearance in sync across screens', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => {
     if (!localStorage.getItem('khedni-accent')) localStorage.setItem('khedni-accent', '#A78BFA');
+    if (!localStorage.getItem('khedni-theme')) localStorage.setItem('khedni-theme', 'Light');
   });
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   const root = page.locator('html');
   let { dialog } = await openAppearance(page);
-  await expect(dialog.getByRole('button', { name: 'Choose Lavender' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.getByRole('button', { name: 'Light', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.getByRole('group', { name: 'Appearance mode' }).getByRole('button')).toHaveCount(3);
+  await expect(dialog.getByText(/accent/i)).toHaveCount(0);
+  await expect(root).toHaveCSS('--accent-color', '#39f5c5');
   await dialog.getByRole('button', { name: 'System', exact: true }).click();
   await expect(root).toHaveAttribute('data-theme', 'light');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(root).toHaveAttribute('data-theme', 'dark');
   await dialog.getByRole('button', { name: 'Light', exact: true }).click();
   await expect(root).toHaveAttribute('data-theme', 'light');
-  await dialog.getByRole('button', { name: 'Choose Rose' }).click();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await page.setViewportSize({ width: 390, height: 844 });
   ({ dialog } = await openAppearance(page));
   await expect(dialog.getByRole('button', { name: 'Light', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(dialog.getByRole('button', { name: 'Choose Rose' })).toHaveAttribute('aria-pressed', 'true');
   await dialog.getByRole('button', { name: 'Dark', exact: true }).click();
-  await dialog.getByRole('button', { name: 'Choose Emerald' }).click();
   await page.reload();
   await expect(root).toHaveAttribute('data-theme', 'dark');
-  await expect(root).toHaveCSS('--accent-color', '#34D399');
+  await expect(root).toHaveCSS('--accent-color', '#39f5c5');
   await page.goto('/driver');
   ({ dialog } = await openAppearance(page));
-  await expect(dialog.getByRole('button', { name: 'Choose Emerald' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(dialog.getByRole('button', { name: /^Choose / })).toHaveCount(6);
+  await expect(dialog.getByRole('button', { name: 'Dark', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('mobile navigation supports Escape and follows workspace links', async ({ page }) => {
