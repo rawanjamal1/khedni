@@ -32,13 +32,19 @@ export default function DemoProvider({ children }) {
     return () => clearInterval(timer);
   }, []);
 
-  function dispatch(action) {
+  function apply(action) {
     const source = readDemo() ?? latest.current;
     const result = applyDemoAction(source, action);
     latest.current = result.state;
     setState(result.state);
     try { localStorage.setItem(demoKey, JSON.stringify(result.state)); } catch { /* In-memory demo remains usable. */ }
     return result;
+  }
+
+  function dispatch(action) {
+    return navigator.locks
+      ? navigator.locks.request(demoKey, () => apply(action))
+      : Promise.resolve(apply(action));
   }
 
   return <DemoContext.Provider value={{ state, now, dispatch }}>{children}</DemoContext.Provider>;

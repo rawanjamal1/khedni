@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test:v1": "playwright test tests/e2e/v1",
-    "test:foundation": "playwright test tests/e2e/foundation"
+    "test:foundation": "playwright test tests/e2e/foundation",
+    "test:unit": "node --test tests/unit/booking.test.js",
+    "test:v2": "playwright test tests/e2e/foundation tests/e2e/v2"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

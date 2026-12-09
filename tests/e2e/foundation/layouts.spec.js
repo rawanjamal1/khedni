@@ -28,16 +28,16 @@ test('shared routes link only to available features and workspace rail collapses
   await page.goto('/passenger');
   const passengerNav = page.getByRole('navigation', { name: 'Passenger navigation' });
   await expect(passengerNav.getByRole('link', { name: 'Passenger' })).toHaveAttribute('aria-current', 'page');
-  await expect(passengerNav.getByRole('link')).toHaveCount(4);
+  await expect(passengerNav.getByRole('link', { name: 'My bookings' })).toHaveAttribute('href', '/passenger/bookings');
   await page.getByRole('button', { name: 'Collapse sidebar' }).click();
   await expect(page.getByRole('button', { name: 'Expand sidebar' })).toHaveAttribute('aria-expanded', 'false');
-  await expect(passengerNav.getByRole('link', { name: 'Browse rides' })).toBeVisible();
+  await expect(passengerNav.getByRole('link', { name: 'My bookings' })).toBeVisible();
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
   await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toHaveAttribute('aria-expanded', 'true');
   await page.goto('/driver');
   const captainNav = page.getByRole('navigation', { name: 'Captain Hub navigation' });
   await expect(captainNav.getByRole('link', { name: 'Captain Hub' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('heading', { name: 'Coming soon' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Scheduled departures' })).toBeVisible();
   await expect(captainNav.getByRole('link', { name: 'Passenger view' })).toHaveAttribute('href', '/passenger');
 });
 
@@ -148,7 +148,7 @@ for (const [label, profile] of [
       const page = await context.newPage();
       await page.route(/https:\/\/(?:[^/]+\.)?tile\.openstreetmap\.org\//, (route) => route.abort());
       await page.route(/https:\/\/fonts\.(?:googleapis|gstatic)\.com\//, (route) => route.abort());
-      await page.goto('/passenger');
+      await page.goto('/passenger/preview');
       const schedule = page.getByRole('button', { name: /Schedule a Ride/ });
       const zoom = page.getByRole('button', { name: 'Zoom in' });
       await expect(schedule).toBeInViewport();

@@ -7,7 +7,6 @@ import { IconButton } from "../components/ui/Controls";
 import Dialog from "../components/ui/Dialog";
 import { Badge } from "../components/ui/Surfaces";
 
-const contact = { to: "/contact", label: "Contact", mark: "✉" };
 const home = { to: "/", label: "Home", mark: "⌂" };
 
 const workspaces = {
@@ -15,8 +14,10 @@ const workspaces = {
     title: "Passenger",
     items: [
       { to: "/passenger", label: "Passenger", mark: "◎" },
-      { to: "/rides", label: "Browse rides", mark: "↝" },
-      contact,
+      { to: "/passenger/bookings", label: "My bookings", mark: "↝" },
+      { to: "/passenger/wallet", label: "Wallet", mark: "◇" },
+      { to: "/passenger/settings", label: "Settings", mark: "⚙" },
+      { to: "/passenger/support", label: "Support", mark: "✉" },
       home,
     ],
   },
@@ -25,7 +26,11 @@ const workspaces = {
     items: [
       { to: "/driver", label: "Captain Hub", mark: "◎" },
       { to: "/passenger", label: "Passenger view", mark: "↝" },
-      contact,
+      { to: "/driver/rides/new", label: "Publish ride", mark: "+" },
+      { to: "/driver/requests", label: "Booking requests", mark: "▤" },
+      { to: "/driver/earnings", label: "Earnings", mark: "$" },
+      { to: "/driver/settings", label: "Settings", mark: "⚙" },
+      { to: "/driver/support", label: "Support", mark: "✉" },
       home,
     ],
   },
@@ -59,6 +64,7 @@ export default function WorkspaceLayout({ role }) {
       {profileOpen && (
         <Dialog title="Workspace profile" returnFocus={profileTrigger} onClose={() => setProfileOpen(false)}>
           <p>Current workspace: <strong>{title}</strong></p>
+          <Link className="ui-button" to={role === "captain" ? "/driver/settings" : "/passenger/settings"} onClick={() => setProfileOpen(false)}>Profile settings</Link>
           <Link className="ui-button ui-button--primary" to="/choose-role">Choose workspace</Link>
         </Dialog>
       )}

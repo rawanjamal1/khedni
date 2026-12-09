@@ -1,7 +1,7 @@
 # Khedni V2 progress
 
-- Milestones 1–2 landed locally at `119ddbc` and `6d120da`.
-- Current: public Stitch screens and local demo session.
-- Remaining: shared ride rules, passenger flow, captain flow, checkout and tickets, tracking, earnings, account and support, integration and final verification.
+- Milestones 1–4: `119ddbc` baseline, `6d120da` layouts, `cb12348` public redesign, `b3a930e` shared rules.
+- Connected checkpoint: all 18 Stitch surfaces are reachable, including booking review as a dialog. Chrome ran 35 foundation/V2 checks successfully, and reservation unit tests passed.
+- Current: refine vehicle imagery, tablet density and workflow details, then run the full applicable cross-engine suite.
 - V1 tests are historical coverage. Landing, About, role entry, booking and captain behavior intentionally change in V2. Keep the baseline suite at `6d120da` and verify replacement workflows with V2 acceptance tests.
-- Physical device and production backend verification are outside the local demo. Payments and authentication are simulated.
+- Demo assumptions: one shared browser workspace, 10-minute initial hold, 5-minute checkout hold, both capped by departure. Cash is due on ride, while simulated digital cancellation credits the demo wallet. Physical-device verification remains pending.
