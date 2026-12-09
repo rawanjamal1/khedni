@@ -3,10 +3,8 @@ import ThemeProvider from "./context/ThemeProvider";
 import PublicLayout from "./layouts/PublicLayout";
 import WorkspaceLayout from "./layouts/WorkspaceLayout";
 import Driver from "./pages/Driver";
-import Home from "./pages/Home";
-import ChooseRole from "./pages/ChooseRole";
+import { Landing, CorridorStory, DemoRole } from "./pages/PublicV2";
 import Rides from "./pages/Rides";
-import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Passenger from "./pages/Passenger";
 import "./App.css";
@@ -16,10 +14,10 @@ function App() {
     <ThemeProvider>
       <Routes>
         <Route element={<PublicLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/choose-role" element={<ChooseRole />} />
+          <Route path="/" element={<Landing />} />
+          <Route path="/choose-role" element={<DemoRole />} />
           <Route path="/rides" element={<Rides />} />
-          <Route path="/about" element={<About />} />
+          <Route path="/about" element={<CorridorStory />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<main className="temporary-page"><h1>Page Not Found</h1></main>} />
         </Route>
